@@ -61,7 +61,7 @@
       videoFileType: 'Videodatei',
 
       // SEO Meta
-      metaTitle: 'Video konvertieren online \u2013 MP4, MOV, AVI, WebM bis 5 GB | KodiniTools',
+      metaTitle: 'Video konvertieren online \u2013 MP4, MOV, AVI, WebM | KodiniTools',
       metaDescription: 'Video konvertieren online und kostenlos: MOV in MP4, AVI in MP4, WebM in MP4, MKV, FLV, WMV und TS. Große Dateien bis 5 GB, ohne Installation und Anmeldung.',
       metaTitleConverter: 'Video konvertieren \u2013 Kostenloser Online Video Converter',
       metaDescriptionConverter: 'Video jetzt konvertieren: Datei hochladen, Format und Qualit\u00e4t w\u00e4hlen, fertig. MP4, WebM, AVI, MOV, MKV, TS. Bis zu 5 GB, kostenlos und ohne Anmeldung.'
@@ -125,7 +125,7 @@
       videoFileType: 'Video file',
 
       // SEO Meta
-      metaTitle: 'Video Converter Online \u2013 MP4, MOV, AVI, WebM up to 5 GB | KodiniTools',
+      metaTitle: 'Video Converter Online \u2013 MP4, MOV, AVI, WebM | KodiniTools',
       metaDescription: 'Free online video converter: MOV to MP4, AVI to MP4, WebM to MP4, MKV, FLV, WMV and TS. Large files up to 5 GB, no installation and no registration.',
       metaTitleConverter: 'Convert Video \u2013 Free Online Video Converter',
       metaDescriptionConverter: 'Convert your video now: upload file, choose format and quality, done. MP4, WebM, AVI, MOV, MKV, TS. Up to 5 GB, free and no registration.'
