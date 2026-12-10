@@ -107,3 +107,13 @@ describe('Konsolen-CSS', () => {
     }
   });
 });
+
+describe('Bereichskopf', () => {
+  it('blendet den Bereichsnamen nur sichtbar aus (bleibt Name der Navigation)', () => {
+    const header = stripComments(readFrontend('css/kodini-header-stage2.css'));
+    const rule = header.match(/\.video-section-name \{([^}]*)\}/)?.[1] ?? '';
+    assert.match(rule, /position: absolute;/);
+    assert.match(rule, /clip-path: inset\(50%\);/);
+    assert.doesNotMatch(rule, /display: none/);
+  });
+});
