@@ -84,11 +84,17 @@ describe('Konsolen-CSS', () => {
   it('weisse Schrift auf Hellgold nur mit dunkler Kontur', () => {
     assert.match(css, /--eq-on-knob: #ffffff;/);
     assert.match(css, /--eq-knob-contour:\s*1px 0 0 #4a2f0a/);
+    assert.match(css, /-webkit-text-stroke: 2px #4a2f0a;\s*paint-order: stroke fill;/);
+  });
+
+  it('keine dunklen Titelplatten oder Titelleisten', () => {
+    assert.doesNotMatch(css, /--eq-titlebar-bg|#2c3038/);
   });
 
   it('geprüfte Farbpaare erreichen WCAG AA', () => {
     const pairs = [
-      ['#ffffff', '#2c3038', 4.5], // weisse Überschrift auf Titelplatte/Titelleiste (hell)
+      ['#14213a', '#ffffff', 4.5], // Überschrift: Kontur zu weisser Schrift (hell)
+      ['#14213a', '#dcdee2', 4.5], // Überschrift: Kontur zu dunkelster Stelle der Metallplatte (hell)
       ['#ffffff', '#9c6c26', 4.5], // ausgewählte Taste (hell, gedrückt)
       ['#2a1a04', '#b07a2c', 4.5], // Schrift auf Goldknopf (dunkel)
       ['#4a2f0a', '#f7dca0', 4.5], // Kontur zu hellstem Gold
