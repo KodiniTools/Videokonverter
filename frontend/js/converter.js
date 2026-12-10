@@ -67,7 +67,7 @@
 
   function handleProgressUpdate(update) {
     var job = findJob(update.jobId);
-    if (!job) return;
+    if (!job || job.removed) return;
 
     job.progress = update.progress;
     job.status = update.status;
@@ -75,10 +75,9 @@
     // instead of a stuck 0 %.
     job.indeterminate = update.status === 'processing' && !!update.indeterminate;
     job.processedSeconds = typeof update.processedSeconds === 'number' ? update.processedSeconds : null;
-    if (update.error) {
-      job.error = update.error;
-      job.errorKey = null;
-      job.errorDetail = null;
+    if (update.status === 'error') {
+      // Technische Servermeldungen (z. B. „Conversion failed with code 234“) nicht anzeigen
+      setJobError(job, update.errorCode === 'timeout' ? 'conversionTimeout' : 'conversionFailedFile');
     }
     if (update.downloadUrl) job.downloadUrl = update.downloadUrl;
     if (update.convertedFileSize) job.convertedFileSize = update.convertedFileSize;
@@ -108,7 +107,15 @@
   }
 
   function removeJob(id) {
+    var job = findJob(id);
+    if (job) {
+      job.removed = true;
+      // Laufenden Upload abbrechen, sonst landet das Video trotzdem auf dem Server
+      if (job.xhr && job.status === 'uploading') job.xhr.abort();
+      job.xhr = null;
+    }
     removeJobLocal(id);
+    checkAllUploadsComplete();
 
     // Also remove it on the server so it does not reappear after a page reload
     fetch(API_URL + '/api/jobs/' + id, { method: 'DELETE' })
@@ -133,6 +140,22 @@
     if (file.type && file.type.startsWith('video/')) return true;
     var ext = file.name.split('.').pop();
     return ext ? ACCEPTED_EXTENSIONS.indexOf(ext.toLowerCase()) !== -1 : false;
+  }
+
+  // ===== Server-Antworten =====
+  // HTTP-Status einer abgelehnten Anfrage in eine verständliche Meldung übersetzen.
+  function errorKeyForStatus(status, fallbackKey) {
+    switch (status) {
+      case 413: return 'fileTooLarge';
+      case 429: return 'rateLimited';
+      case 507: return 'serverFull';
+      default: return fallbackKey;
+    }
+  }
+
+  function setRequestError(job, status, fallbackKey) {
+    var key = errorKeyForStatus(status, fallbackKey);
+    setJobError(job, key, key === fallbackKey && status ? String(status) : null);
   }
 
   // ===== Upload =====
@@ -212,8 +235,9 @@
         }
       } else {
         job.status = 'error';
-        setJobError(job, 'uploadFailedError', String(xhr.status));
+        setRequestError(job, xhr.status, 'uploadFailedError');
       }
+      job.xhr = null;
       renderJob(job);
       checkAllUploadsComplete();
     });
@@ -226,12 +250,15 @@
     });
 
     xhr.addEventListener('abort', function () {
+      job.xhr = null;
+      if (job.removed) return; // vom Nutzer mit „Entfernen“ abgebrochen
       job.status = 'error';
       setJobError(job, 'uploadAborted');
       renderJob(job);
       checkAllUploadsComplete();
     });
 
+    job.xhr = xhr;
     xhr.open('POST', API_URL + '/api/upload');
     xhr.send(formData);
   }
@@ -287,7 +314,9 @@
         job.status = 'processing';
       } else {
         job.status = 'error';
-        setJobError(job, 'conversionFailed', String(xhr.status));
+        // 404: Upload nach etwa 15 Minuten gelöscht oder Cookie fehlt
+        if (xhr.status === 404) setJobError(job, 'uploadExpired');
+        else setRequestError(job, xhr.status, 'conversionFailed');
       }
       renderJob(job);
     });
@@ -348,7 +377,9 @@
           // memory – important for files up to 5 GB).
           return fetch(url).then(function (response) {
             if (!response.ok || !response.body) {
-              throw new Error('HTTP ' + response.status);
+              var httpError = new Error('HTTP ' + response.status);
+              httpError.status = response.status;
+              throw httpError;
             }
             return handle.createWritable().then(function (writable) {
               return response.body.pipeTo(writable);
@@ -363,7 +394,7 @@
         .catch(function (err) {
           // User cancelled the dialog – keep the job so they can retry.
           if (err && err.name === 'AbortError') return;
-          showError(t('downloadError'));
+          showError(t(err && err.status === 429 ? 'rateLimited' : 'downloadError'));
         });
       return;
     }
@@ -763,7 +794,10 @@
           targetFormat: serverJob.format || 'mp4',
           quality: 'high',
           status: serverJob.status,
-          progress: isCompleted ? 100 : serverJob.status === 'processing' ? 50 : 0,
+          progress: isCompleted ? 100 : 0,
+          // Fortschritt ist nach dem Neuladen unbekannt, bis die nächste Meldung kommt
+          indeterminate: serverJob.status === 'processing',
+          processedSeconds: null,
           error: null,
           errorKey: null,
           errorDetail: null,

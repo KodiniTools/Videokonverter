@@ -1,6 +1,11 @@
 import { spawn } from 'child_process';
 import fs from 'fs/promises';
-import { QUALITY_PRESETS, type ConversionOptions } from '../types/conversion.js';
+import {
+  QUALITY_PRESETS,
+  type ConversionOptions,
+  type VideoFormat,
+  type VideoQuality,
+} from '../types/conversion.js';
 import { broadcastProgress } from '../websocket.js';
 import { ProcessManagerService } from './process-manager.service.js';
 import {
@@ -32,77 +37,17 @@ export class FFmpegService {
     await this.convertWithCPU(options, settings);
   }
 
-
   /**
-   * CPU encoding - OPTIMIZED for problematic WMV files with format-specific parameters
+   * CPU encoding with format-specific parameters (see buildFfmpegArgs).
    */
   private async convertWithCPU(
     options: ConversionOptions,
-    settings: { bitrate: string; preset: string }
+    _settings: { bitrate: string; preset: string }
   ): Promise<void> {
-    const { jobId, inputPath, outputPath, targetFormat, quality } = options;
-    const codec = this.getCodec(targetFormat);
+    const { jobId, inputPath, outputPath, quality } = options;
+    const args = buildFfmpegArgs(options);
 
-    console.log(`[FFmpeg] 💻 CPU: ${codec} (quality: ${quality})`);
-
-    // Base arguments (common for all formats)
-    const args = [
-      // Input handling for WMV with timestamp issues
-      '-fflags', '+genpts',  // Generate presentation timestamps
-      '-i', inputPath,
-      '-y',
-      // Performance: Use all available CPU cores
-      '-threads', '0',  // 0 = auto-detect optimal thread count
-      // FIX: Force constant framerate to prevent frame duplication
-      '-r', '30',  // Output 30fps
-      '-vsync', 'cfr',  // Constant framerate
-    ];
-
-    // Audio settings (format-specific)
-    if (targetFormat === 'avi') {
-      args.push('-acodec', 'libmp3lame', '-b:a', '128k');
-    } else if (targetFormat === 'webm') {
-      args.push('-acodec', 'libopus', '-b:a', '128k');  // WebM requires Opus or Vorbis
-    } else {
-      args.push('-acodec', 'aac', '-b:a', '128k');  // MP4, MOV, MKV use AAC
-    }
-
-    // Video codec
-    args.push('-vcodec', codec, '-b:v', settings.bitrate);
-
-    // Format-specific video encoding parameters
-    if (codec === 'libx264') {
-      // MP4, MOV, MKV - libx264 parameters
-      args.push(
-        '-preset', 'ultrafast',  // Maximum speed
-        '-tune', 'zerolatency',  // Speed optimization
-        '-crf', quality === 'high' ? '20' : quality === 'medium' ? '25' : '30',
-        '-profile:v', 'baseline',  // Faster than main profile
-        '-level', '3.0',
-        '-bf', '0'  // No B-frames = faster
-      );
-    } else if (codec === 'libvpx-vp9') {
-      // WebM - VP9 parameters
-      args.push(
-        '-deadline', 'realtime',  // Speed mode for VP9
-        '-cpu-used', '8',  // 0=slowest, 8=fastest
-        '-crf', quality === 'high' ? '20' : quality === 'medium' ? '25' : '30',
-        '-row-mt', '1'  // Multi-threading for VP9
-      );
-    } else if (codec === 'mpeg4') {
-      // AVI - MPEG4 parameters (no preset support)
-      args.push(
-        '-q:v', quality === 'high' ? '3' : quality === 'medium' ? '5' : '8'  // Quality scale 1-31
-      );
-    }
-
-    // Container-specific optimizations
-    if (targetFormat === 'mp4' || targetFormat === 'mov') {
-      args.push('-movflags', '+faststart');  // Streaming optimization
-    }
-
-    args.push(outputPath);
-
+    console.log(`[FFmpeg] 💻 CPU: ${getCodec(options.targetFormat)} (quality: ${quality})`);
     console.log(`[FFmpeg] Command: ffmpeg ${args.join(' ')}`);
 
     return this.runFFmpeg(jobId, args, inputPath, outputPath);
@@ -223,7 +168,9 @@ export class FFmpegService {
           try {
             const stats = await fs.stat(finalOutputPath);
             convertedFileSize = stats.size;
-            console.log(`[FFmpeg] ✅ Output size: ${(convertedFileSize / 1024 / 1024).toFixed(1)} MB`);
+            console.log(
+              `[FFmpeg] ✅ Output size: ${(convertedFileSize / 1024 / 1024).toFixed(1)} MB`
+            );
           } catch (e) {
             console.error(`[FFmpeg] ❌ Could not get output file size for ${finalOutputPath}:`, e);
           }
@@ -239,7 +186,7 @@ export class FFmpegService {
             progress: 100,
             status: 'completed',
             downloadUrl: `/api/download/${jobId}`,
-            convertedFileSize
+            convertedFileSize,
           });
           resolve();
         } else {
@@ -261,7 +208,8 @@ export class FFmpegService {
             jobId,
             progress: 0,
             status: 'error',
-            error: `Conversion failed with code ${code}`
+            errorCode: this.processManager.consumeTimedOut(jobId) ? 'timeout' : 'failed',
+            error: `Conversion failed with code ${code}`,
           });
 
           reject(new Error(`ffmpeg exited with code ${code}`));
@@ -291,25 +239,109 @@ export class FFmpegService {
           jobId,
           progress: 0,
           status: 'error',
-          error: err.message
+          errorCode: 'failed',
+          error: err.message,
         });
         reject(err);
       });
     });
   }
+}
 
-  /**
-   * Get codec for target format
-   */
-  private getCodec(format: string): string {
-    const codecs: Record<string, string> = {
-      mp4: 'libx264',
-      webm: 'libvpx-vp9',
-      avi: 'mpeg4',
-      mov: 'libx264',
-      mkv: 'libx264',
-      ts: 'libx264'
-    };
-    return codecs[format] || 'libx264';
+const CODECS: Record<VideoFormat, string> = {
+  mp4: 'libx264',
+  webm: 'libvpx-vp9',
+  avi: 'mpeg4',
+  mov: 'libx264',
+  mkv: 'libx264',
+  ts: 'libx264',
+};
+
+/** Video-Codec je Zielformat. */
+export function getCodec(format: VideoFormat): string {
+  return CODECS[format] ?? 'libx264';
+}
+
+/**
+ * Qualität je Stufe: CRF für H.264/VP9 (kleiner = besser), q:v für MPEG-4 (1–31, kleiner = besser).
+ * Jede Stufe hat einen eigenen Wert; Ultra ist die beste.
+ */
+export const QUALITY_VALUES: Record<VideoQuality, { crf: number; vp9Crf: number; mpeg4Q: number }> =
+  {
+    low: { crf: 30, vp9Crf: 30, mpeg4Q: 8 },
+    medium: { crf: 25, vp9Crf: 25, mpeg4Q: 5 },
+    high: { crf: 20, vp9Crf: 20, mpeg4Q: 3 },
+    ultra: { crf: 17, vp9Crf: 15, mpeg4Q: 2 },
+  };
+
+/** Quellen mit unzuverlässigen Zeitstempeln: dort wird eine feste Bildrate von 30 fps erzwungen. */
+const FIXED_FPS_SOURCES = new Set(['.wmv', '.flv']);
+
+/**
+ * FFmpeg-Argumente für eine Umwandlung.
+ *
+ * - Bildrate: bleibt wie im Original (höchstens 60 fps); nur WMV/FLV werden auf 30 fps gebracht.
+ * - Pixelformat: immer 8 Bit 4:2:0, damit 10-Bit- (iPhone-HDR) und 4:2:2/4:4:4-Quellen
+ *   mit H.264 Baseline funktionieren und das Ergebnis überall abspielbar ist.
+ * - Kein festes H.264-Level: x264 wählt es passend zur Auflösung.
+ */
+export function buildFfmpegArgs(
+  options: Pick<ConversionOptions, 'inputPath' | 'outputPath' | 'targetFormat' | 'quality'>
+): string[] {
+  const { inputPath, outputPath, targetFormat, quality } = options;
+  const codec = getCodec(targetFormat);
+  const q = QUALITY_VALUES[quality];
+  const ext = inputPath.slice(inputPath.lastIndexOf('.')).toLowerCase();
+
+  const args = [
+    '-fflags',
+    '+genpts', // Zeitstempel erzeugen (WMV)
+    '-i',
+    inputPath,
+    '-y',
+    '-threads',
+    '0',
+  ];
+
+  if (FIXED_FPS_SOURCES.has(ext)) {
+    args.push('-r', '30', '-vsync', 'cfr');
+  } else {
+    args.push('-vsync', 'cfr', '-fpsmax', '60');
   }
+
+  if (targetFormat === 'avi') {
+    args.push('-acodec', 'libmp3lame', '-b:a', '128k');
+  } else if (targetFormat === 'webm') {
+    args.push('-acodec', 'libopus', '-b:a', '128k'); // WebM braucht Opus oder Vorbis
+  } else {
+    args.push('-acodec', 'aac', '-b:a', '128k');
+  }
+
+  args.push('-vcodec', codec, '-b:v', QUALITY_PRESETS[quality].bitrate, '-pix_fmt', 'yuv420p');
+
+  if (codec === 'libx264') {
+    args.push(
+      '-preset',
+      'ultrafast',
+      '-tune',
+      'zerolatency',
+      '-crf',
+      String(q.crf),
+      '-profile:v',
+      'baseline',
+      '-bf',
+      '0'
+    );
+  } else if (codec === 'libvpx-vp9') {
+    args.push('-deadline', 'realtime', '-cpu-used', '8', '-crf', String(q.vp9Crf), '-row-mt', '1');
+  } else if (codec === 'mpeg4') {
+    args.push('-q:v', String(q.mpeg4Q));
+  }
+
+  if (targetFormat === 'mp4' || targetFormat === 'mov') {
+    args.push('-movflags', '+faststart');
+  }
+
+  args.push(outputPath);
+  return args;
 }
