@@ -13,6 +13,8 @@ interface JobProcess {
 
 export class ProcessManagerService {
   private activeProcesses = new Map<string, JobProcess>();
+  /** Aufträge, die wegen Zeitüberschreitung beendet wurden (für die Fehlermeldung im Browser). */
+  private timedOut = new Set<string>();
   private readonly DEFAULT_TIMEOUT = 60 * 60 * 1000; // 1 Stunde
 
   /**
@@ -30,6 +32,7 @@ export class ProcessManagerService {
     // Timeout-Protection: Prozess nach X Zeit killen
     const timeout = setTimeout(() => {
       console.log(`[ProcessManager] ⏱️ Timeout reached for job: ${jobId}`);
+      this.timedOut.add(jobId);
       this.kill(jobId, 'timeout');
     }, timeoutMs);
 
@@ -182,6 +185,13 @@ export class ProcessManagerService {
       jobId: job.jobId,
       runtime: now - job.startTime
     }));
+  }
+
+  /**
+   * true, wenn der Auftrag wegen Zeitüberschreitung beendet wurde (einmalig abrufbar).
+   */
+  consumeTimedOut(jobId: string): boolean {
+    return this.timedOut.delete(jobId);
   }
 
   /**

@@ -1,6 +1,6 @@
 # Video Converter
 
-Moderne Vue 3 Anwendung für server-basierte Videokonvertierung mit FFmpeg.
+Server-basierte Videokonvertierung mit FFmpeg (statisches HTML/CSS/JavaScript-Frontend ohne Build-Schritt, Node.js-Backend).
 
 ## Features
 
@@ -8,9 +8,9 @@ Moderne Vue 3 Anwendung für server-basierte Videokonvertierung mit FFmpeg.
 - ✅ Echtzeit-Progress über WebSocket
 - ✅ Mehrere Formate: MP4, WebM, AVI, MOV, MKV
 - ✅ 4 Quality-Level: Low, Medium, High, Ultra
-- ✅ Große Dateien bis 50GB
+- ✅ Große Dateien bis 5GB
 - ✅ Parallele Conversions
-- ✅ Auto-Cleanup nach 2h
+- ✅ Auto-Cleanup: Quelle nach der Umwandlung, Ergebnis nach dem Download, sonst nach 15 Minuten
 - ✅ Disk Space Monitoring
 
 ## Tech Stack
@@ -103,12 +103,12 @@ Anpassungen in `/backend/src`:
 
 **Max File Size:**
 - `middleware/upload.middleware.ts` → Zeile 4
-- Aktuell: `50 * 1024 * 1024 * 1024` (50GB)
+- Aktuell: `5 * 1024 * 1024 * 1024` (5GB)
 
 **Cleanup Settings:**
 - `services/cleanup.service.ts`
 - Intervall: 30 Minuten
-- Max Age: 2 Stunden
+- Max Age: 15 Minuten (`cleanup.maxAgeMs` in `backend/src/config.ts`)
 
 ## Nginx Configuration (Production)
 
