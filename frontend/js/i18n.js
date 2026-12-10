@@ -3,6 +3,31 @@
 
   var translations = {
     de: {
+      sectionFaq: 'FAQ',
+      faqPageTitle: 'Häufige Fragen zum Video-Konverter',
+      faqPageLead: 'Antworten zu Formaten, Dateigröße, Qualität und Datenschutz.',
+      faqGroupFiles: 'Dateien und Formate',
+      faqGroupConvert: 'Konvertieren',
+      faqGroupPrivacy: 'Kosten und Datenschutz',
+      faqFormatsQuestion: 'Welche Videoformate kann ich konvertieren?',
+      faqFormatsAnswer: 'Sie können MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS hochladen. Als Zielformat stehen MP4, WebM, AVI, MOV, MKV und TS zur Wahl.',
+      faqSizeQuestion: 'Wie groß darf ein Video sein?',
+      faqSizeAnswer: 'Jede Datei darf bis zu 5 GB groß sein. Sie können auch mehrere Videos auf einmal ablegen; jedes erscheint als eigener Auftrag in der Warteschlange.',
+      faqHowQuestion: 'Wie konvertiere ich MOV in MP4?',
+      faqHowStep1: 'Öffnen Sie den Konverter und legen Sie die MOV-Datei im Ablagefeld ab oder klicken Sie zum Durchsuchen.',
+      faqHowStep2: 'Wählen Sie nach dem Hochladen unter Format: MP4 und unter Qualität: eine Stufe.',
+      faqHowStep3: 'Klicken Sie auf Konvertieren. Der Fortschritt wird live angezeigt.',
+      faqHowStep4: 'Klicken Sie auf Herunterladen, sobald der Auftrag Fertig zeigt.',
+      faqQualityQuestion: 'Welche Qualitätsstufe soll ich wählen?',
+      faqQualityAnswer: 'Es gibt die Stufen Niedrig, Mittel, Hoch und Ultra; voreingestellt ist Hoch. Niedrige Stufen ergeben kleinere Dateien, höhere Stufen eine bessere Bildqualität bei größeren Dateien.',
+      faqCostQuestion: 'Ist der Video-Konverter kostenlos?',
+      faqCostAnswer: 'Ja. Sie brauchen kein Konto, keine E-Mail-Adresse und keine Installation, und es gibt keine Werbung.',
+      faqPrivacyQuestion: 'Was passiert mit meinen Videos?',
+      faqPrivacyAnswer: 'Die Videos werden verschlüsselt (TLS) auf unseren Server in Deutschland übertragen und dort automatisch mit FFmpeg, einem freien Videowerkzeug, konvertiert. Niemand sichtet die Dateien, und sie werden nicht für KI-Training verwendet. Quelldatei und Ergebnis werden spätestens nach 12 Stunden automatisch gelöscht.',
+      faqCtaText: 'Bereit? Laden Sie Ihr erstes Video hoch.',
+      faqCtaLink: 'Zum Konverter',
+      metaTitleFaq: 'Video-Konverter FAQ – Formate, 5 GB, Datenschutz | KodiniTools',
+      metaDescriptionFaq: 'Antworten zum Video-Konverter: Formate MP4, MOV, AVI, WebM, MKV und mehr, Dateien bis 5 GB, Qualitätsstufen, kostenlos und ohne Anmeldung.',
       sectionHome: 'Startseite',
       sectionApp: 'Konverter',
       appHeading: 'Video-Konverter',
@@ -67,6 +92,31 @@
       metaDescriptionConverter: 'Video jetzt konvertieren: Datei hochladen, Format und Qualit\u00e4t w\u00e4hlen, fertig. MP4, WebM, AVI, MOV, MKV, TS. Bis zu 5 GB, kostenlos und ohne Anmeldung.'
     },
     en: {
+      sectionFaq: 'FAQ',
+      faqPageTitle: 'Video Converter FAQ',
+      faqPageLead: 'Answers about formats, file size, quality and privacy.',
+      faqGroupFiles: 'Files and formats',
+      faqGroupConvert: 'Converting',
+      faqGroupPrivacy: 'Cost and privacy',
+      faqFormatsQuestion: 'Which video formats can I convert?',
+      faqFormatsAnswer: 'You can upload MP4, WebM, AVI, MOV, MKV, FLV, WMV and TS. You can convert to MP4, WebM, AVI, MOV, MKV and TS.',
+      faqSizeQuestion: 'How large can a video be?',
+      faqSizeAnswer: 'Each file can be up to 5 GB. You can also drop several videos at once; each one appears as its own job in the queue.',
+      faqHowQuestion: 'How do I convert MOV to MP4?',
+      faqHowStep1: 'Open the converter and drop the MOV file into the drop zone, or click to browse.',
+      faqHowStep2: 'After the upload, choose MP4 under Format: and a level under Quality:.',
+      faqHowStep3: 'Click Convert. Progress is shown live.',
+      faqHowStep4: 'Click Download as soon as the job shows Done.',
+      faqQualityQuestion: 'Which quality level should I choose?',
+      faqQualityAnswer: 'The levels are Low, Medium, High and Ultra; High is preselected. Lower levels give smaller files, higher levels give better picture quality and larger files.',
+      faqCostQuestion: 'Is the Video Converter free?',
+      faqCostAnswer: 'Yes. You need no account, no email address and no installation, and there are no ads.',
+      faqPrivacyQuestion: 'What happens to my videos?',
+      faqPrivacyAnswer: 'Your videos are sent encrypted (TLS) to our server in Germany and converted automatically with FFmpeg, a free video tool. Nobody looks at the files, and they are not used for AI training. The source file and the result are deleted automatically after 12 hours at the latest.',
+      faqCtaText: 'Ready? Upload your first video.',
+      faqCtaLink: 'Open the converter',
+      metaTitleFaq: 'Video Converter FAQ – Formats, 5 GB, Privacy | KodiniTools',
+      metaDescriptionFaq: 'Answers about the Video Converter: MP4, MOV, AVI, WebM, MKV and more, files up to 5 GB, quality levels, free and without registration.',
       sectionHome: 'Home',
       sectionApp: 'Converter',
       appHeading: 'Video Converter',
@@ -191,8 +241,11 @@
 
     // Update <title> and <meta> tags for SEO i18n sync
     var isConverterPage = /\/(?:app(?:\/index(?:\.en)?\.html)?\/?|converter(?:\.en)?\.html)$/.test(location.pathname);
-    var pageTitle = t(isConverterPage ? 'metaTitleConverter' : 'metaTitle');
-    var pageDescription = t(isConverterPage ? 'metaDescriptionConverter' : 'metaDescription');
+    var isFaqPage = /\/faq(?:\/(?:index(?:\.en)?\.html)?)?$/.test(location.pathname);
+    var pageTitle = t(isFaqPage ? 'metaTitleFaq' : isConverterPage ? 'metaTitleConverter' : 'metaTitle');
+    var pageDescription = t(
+      isFaqPage ? 'metaDescriptionFaq' : isConverterPage ? 'metaDescriptionConverter' : 'metaDescription'
+    );
     document.title = pageTitle;
 
     var descMeta = document.querySelector('meta[name="description"]');
