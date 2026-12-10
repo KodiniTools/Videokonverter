@@ -9,7 +9,7 @@
   --video-gold-grad-hover: linear-gradient(180deg, #8c5f1f 0%, #6a4614 45%, #402908 100%);
 }
 
-:is(.landing, .converter-page) {
+:is(.landing, .converter-page, .faq-page) {
   --ds-weight-medium: 400;
   --ds-weight-semibold: 400;
   --ds-weight-bold: 400;
@@ -24,16 +24,16 @@
     100% 36rem no-repeat var(--ds-surface-0);
 }
 
-[data-theme='light'] :is(.landing, .converter-page) {
+[data-theme='light'] :is(.landing, .converter-page, .faq-page) {
   --video-glow: color-mix(in srgb, #78b9de 32%, var(--ds-surface-0));
   --video-highlight: #80551f;
 }
 
-:is(.landing, .converter-page) :is(h1, h2, h3, h4, strong, b) {
+:is(.landing, .converter-page, .faq-page) :is(h1, h2, h3, h4, strong, b) {
   font-weight: 400;
 }
 
-:is(.landing, .converter-page) :is(a, summary):focus-visible {
+:is(.landing, .converter-page, .faq-page) :is(a, summary):focus-visible {
   outline: 2px solid var(--video-highlight);
   outline-offset: 3px;
 }

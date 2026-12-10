@@ -1,0 +1,103 @@
+/**
+ * Etappe 6: Konverter und FAQ im Konsolen-Look (Muster aus dem Bildkonverter),
+ * FAQ-Unterseite unter /videokonverter/faq/ in der Bereichs-Navigation.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { contrastRatio, readFrontend, stripComments } from './tokenTestUtils.mjs';
+import { PAGES } from '../../scripts/build-en-pages.mjs';
+
+const css = stripComments(readFrontend('css/kodini-console-stage6.css'));
+const faq = readFrontend('faq/index.html');
+const i18nJs = readFrontend('js/i18n.js');
+const NAV_PAGES = ['index.html', 'converter.html', 'app/index.html', 'faq/index.html'];
+
+describe('FAQ in der Bereichs-Navigation', () => {
+  for (const file of NAV_PAGES) {
+    it(`${file} verlinkt /videokonverter/faq/ genau einmal in der Bereichs-Navigation`, () => {
+      const nav = readFrontend(file).match(/<nav class="video-section-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      assert.equal(nav.match(/href="\/videokonverter\/faq\/"/g)?.length, 1);
+      assert.match(nav, /data-i18n="sectionFaq"/);
+    });
+  }
+
+  it('nur die FAQ-Seite markiert den FAQ-Link als aktuelle Seite', () => {
+    assert.match(faq, /href="\/videokonverter\/faq\/" aria-current="page"/);
+    for (const file of ['index.html', 'converter.html']) {
+      assert.doesNotMatch(readFrontend(file), /faq\/" aria-current/);
+    }
+  });
+});
+
+describe('FAQ-Seite', () => {
+  it('ist für die englische Fassung registriert', () => {
+    assert.ok(PAGES.some((page) => page.file === 'faq/index.html'));
+  });
+
+  it('jeder data-i18n-Schlüssel existiert auf Deutsch und Englisch', () => {
+    const keys = [...faq.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]);
+    const en = i18nJs.slice(i18nJs.search(/\n\s*en:\s*\{/));
+    const de = i18nJs.slice(0, i18nJs.search(/\n\s*en:\s*\{/));
+    for (const key of new Set(keys)) {
+      assert.match(de, new RegExp(`\\n\\s*${key}:`), `de.${key}`);
+      assert.match(en, new RegExp(`\\n\\s*${key}:`), `en.${key}`);
+    }
+  });
+
+  it('hat genau eine h1 und Gruppen-Überschriften als h2', () => {
+    assert.equal(faq.match(/<h1\b/g)?.length, 1);
+    assert.equal(faq.match(/<h2\b/g)?.length, 3);
+  });
+
+  it('enthält gültiges FAQPage-JSON-LD', () => {
+    const json = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    const data = JSON.parse(json ?? '');
+    assert.equal(data['@type'], 'FAQPage');
+    assert.ok(data.mainEntity.length >= 4);
+  });
+
+  it('nennt als Löschfrist nur die zugesagte Frist (12 Stunden)', () => {
+    assert.match(i18nJs, /spätestens nach 12 Stunden/);
+    assert.doesNotMatch(faq, /sofort gelöscht/i);
+  });
+});
+
+describe('Konsolen-CSS', () => {
+  it('jede Regel ist auf Konverter, FAQ, Startseiten-CTA oder Bereichs-Navigation begrenzt', () => {
+    const selectors = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)]
+      .map((m) => m[1].trim())
+      .filter(Boolean);
+    assert.ok(selectors.length > 20);
+    for (const selector of selectors) {
+      assert.match(
+        selector,
+        /\.converter-page|\.faq-page|\.landing \.hero-cta|\.video-section-nav|\.video-console-head/,
+        selector
+      );
+    }
+  });
+
+  it('verzichtet auf teure Effekte (Performance-Regeln)', () => {
+    assert.doesNotMatch(css, /backdrop-filter|background-attachment:\s*fixed|filter:\s*blur/);
+  });
+
+  it('weisse Schrift auf Hellgold nur mit dunkler Kontur', () => {
+    assert.match(css, /--eq-on-knob: #ffffff;/);
+    assert.match(css, /--eq-knob-contour:\s*1px 0 0 #4a2f0a/);
+  });
+
+  it('geprüfte Farbpaare erreichen WCAG AA', () => {
+    const pairs = [
+      ['#ffffff', '#2c3038', 4.5], // weisse Überschrift auf Titelplatte/Titelleiste (hell)
+      ['#ffffff', '#9c6c26', 4.5], // ausgewählte Taste (hell, gedrückt)
+      ['#2a1a04', '#b07a2c', 4.5], // Schrift auf Goldknopf (dunkel)
+      ['#4a2f0a', '#f7dca0', 4.5], // Kontur zu hellstem Gold
+      ['#126536', '#ece9e1', 4.5], // Status „Fertig“ (hell)
+      ['#0f5aa8', '#d3d7de', 3], // Fortschritt zu Schiene (hell)
+      ['#6aaef5', '#2a2e36', 3], // Fortschritt zu Schiene (dunkel)
+    ];
+    for (const [fg, bg, min] of pairs) {
+      assert.ok(contrastRatio(fg, bg) >= min, `${fg} auf ${bg}: ${contrastRatio(fg, bg)}`);
+    }
+  });
+});

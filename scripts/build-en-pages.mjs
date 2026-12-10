@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Erzeugt die englischen Sprachfassungen frontend/index.en.html und
- * frontend/converter.en.html aus den deutschen Seiten.
+ * Erzeugt die englischen Sprachfassungen frontend/index.en.html,
+ * frontend/converter.en.html und frontend/faq/index.en.html aus den deutschen Seiten.
  *
  * Das Frontend hat keinen Build-Schritt. Damit Crawler ohne JavaScript unter
  * ?lang=en schon im HTML Englisch sehen (englischer Titel, Description, Canonical,
@@ -29,6 +29,7 @@ export const PAGES = [
     title: 'metaTitleConverter',
     description: 'metaDescriptionConverter',
   },
+  { file: 'faq/index.html', url: `${SITE_URL}faq/`, title: 'metaTitleFaq', description: 'metaDescriptionFaq' },
 ];
 
 /** `index.html` -> `index.en.html` */

@@ -1,0 +1,784 @@
+/*
+ * Etappe 6: Konverter und FAQ im Konsolen-Look.
+ * Vorbild: KodiniTools/Bildkonverter, src/styles/kodini-console-stage5.css und
+ * kodini-console-subpages-stage7.css (dort aus dem MP3-Konverter übernommen).
+ * Variablen und Werte der Konsole (--eq-*) stammen von dort.
+ *
+ * Zuordnung:
+ *   Werkzeug bzw. FAQ (.video-console)           = Konsole
+ *   Kopf (Titel, Verbindungsstatus, Einleitung)  = Metallplatte (hell: dunkle Titelplatte)
+ *   Warteschlange, FAQ-Gruppen                   = „Bildschirm“-Module mit Titelleiste
+ *   Ablagefeld                                   = Display mit Raster
+ *   Aufträge, Fragen                             = Display-Flächen
+ *   Format und Qualität                          = Metallplatte mit Tasten
+ *   Hauptaktionen                                = Goldknöpfe
+ *
+ * Helles Theme (Vorgabe Kodini 2026-12-10): alle Buttons hellgold, Überschriften weiss.
+ *   - Weiss auf Hellgold erreicht als Farbpaar 4,5:1 nicht (1,3–3,7:1). Darum trägt
+ *     die Schrift eine geschlossene dunkle Kontur (#4a2f0a, 1px in 8 Richtungen,
+ *     ohne Weichzeichnung; Symbole per drop-shadow), wie im Bildkonverter (Variante B).
+ *   - Ausgewählte Tasten (Format, Qualität) sind „gedrückte“ Knöpfe im dunklen
+ *     Goldverlauf mit weisser Schrift (oberster Stopp #9c6c26 zu Weiss 4,58:1) und
+ *     einem Häkchen, damit die Auswahl nicht nur an der Farbe hängt.
+ *   - Weisse Überschriften stehen nur auf dunklen Flächen (Titelplatte, Titelleisten,
+ *     zu Weiss >= 12:1). Überschriften auf hellen Displays (Ablagefeld, Dateiname,
+ *     Fragen) bleiben dunkel, weil Weiss dort 1,0–1,2:1 hätte.
+ * Fortschritt: Füllung zur Schiene >= 3:1 (hell 4,8:1, dunkel 5,8:1), Schiene mit Rahmen.
+ * Sonst gilt: Text >= 4,5:1, Bedienelemente und Fokus >= 3:1 (WCAG 2.1 AA).
+ */
+
+/* ---------- Konsolen-Variablen (Startseite: nur für den Goldknopf) ---------- */
+:is(.converter-page, .faq-page, .landing) {
+  --eq-console-bg: linear-gradient(180deg, #23262d, #16181d);
+  --eq-console-border: #3b4658;
+  --eq-console-text: #eef1f5;
+  --eq-console-muted: #a3acb9;
+  --eq-console-gold: #e9c27c;
+  --eq-console-btn: linear-gradient(180deg, #3c3f46, #2a2c31);
+  --eq-console-btn-hover: linear-gradient(180deg, #474b53, #33363c);
+  --eq-console-btn-border: #727884;
+  --eq-console-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  --eq-screen-bg: linear-gradient(180deg, #3a3c42, #26282d);
+  --eq-screen-border: #4a4d55;
+  --eq-lcd-bg: #151a22;
+  --eq-lcd-border: #0c0f14;
+  --eq-lcd-grid:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 11.11%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 25%);
+  --eq-knob-gold: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
+  --eq-knob-gold-hover: linear-gradient(180deg, #fbe6b8 0%, #e2b56a 38%, #bd8838 62%, #ebc17c 100%);
+  --eq-knob-pressed: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
+  --eq-knob-border: #7a5218;
+  --eq-on-knob: #2a1a04;
+  --eq-knob-contour: none;
+  --eq-knob-icon-contour: none;
+  --eq-rail: #2a2e36;
+  --eq-rail-border: #9aa3b0;
+  --eq-rail-fill: #6aaef5;
+  --eq-plate-text: #1b2230;
+  --eq-plate-border: #5d6168;
+  --eq-metal-plate:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      rgba(0, 0, 0, 0.035) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(
+      90deg,
+      #8a8f97 0%,
+      #c9ccd1 18%,
+      #e9eaec 32%,
+      #b9bcc2 50%,
+      #dcdde0 66%,
+      #a6aab1 84%,
+      #8d9198 100%
+    );
+  /* Kopf: im dunklen Theme Metallplatte mit dunkler Schrift */
+  --eq-head-bg: var(--eq-metal-plate);
+  --eq-head-border: var(--eq-plate-border);
+  --eq-head-title: #1b2230;
+  --eq-head-text: #1b2230;
+  --eq-head-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 14px rgba(0, 0, 0, 0.45);
+  --eq-head-focus: #14213a;
+  /* Titelleisten der Module */
+  --eq-titlebar-bg: linear-gradient(180deg, #2c3038, #1b1e24);
+  --eq-titlebar-text: #ffffff;
+  --eq-focus: #69dce8;
+  --eq-success: #5fcf8a;
+  --eq-danger: #fca5a5;
+  --eq-info: #6aaef5;
+}
+
+[data-theme='light'] :is(.converter-page, .faq-page, .landing) {
+  --eq-console-bg: linear-gradient(180deg, #ffffff, #f1efe9);
+  --eq-console-border: #b5ae9f;
+  --eq-console-text: #14213a;
+  --eq-console-muted: #3f4a60;
+  --eq-console-gold: #734d10;
+  --eq-console-btn: linear-gradient(180deg, #ffffff, #ece9e1);
+  --eq-console-btn-hover: linear-gradient(180deg, #ffffff, #e2ded3);
+  --eq-console-btn-border: #7d7767;
+  --eq-console-shadow: 0 24px 48px -28px rgba(40, 30, 10, 0.35);
+  --eq-screen-bg: linear-gradient(180deg, #f5f3ee, #e9e6de);
+  --eq-screen-border: #b5ae9f;
+  --eq-lcd-bg: #fdfcfa;
+  --eq-lcd-border: #b5ae9f;
+  --eq-lcd-grid:
+    repeating-linear-gradient(90deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 11.11%),
+    repeating-linear-gradient(0deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 25%);
+  --eq-on-knob: #ffffff;
+  --eq-knob-contour:
+    1px 0 0 #4a2f0a, -1px 0 0 #4a2f0a, 0 1px 0 #4a2f0a, 0 -1px 0 #4a2f0a,
+    1px 1px 0 #4a2f0a, -1px -1px 0 #4a2f0a, 1px -1px 0 #4a2f0a, -1px 1px 0 #4a2f0a;
+  --eq-knob-icon-contour:
+    drop-shadow(1px 0 0 #4a2f0a) drop-shadow(-1px 0 0 #4a2f0a) drop-shadow(0 1px 0 #4a2f0a)
+    drop-shadow(0 -1px 0 #4a2f0a);
+  --eq-rail: #d3d7de;
+  --eq-rail-border: #7d7767;
+  --eq-rail-fill: #0f5aa8;
+  --eq-plate-text: #14213a;
+  --eq-plate-border: #8f96a1;
+  --eq-metal-plate:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.35) 0 1px,
+      rgba(0, 0, 0, 0.02) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(
+      90deg,
+      #dcdee2 0%,
+      #eeeff1 18%,
+      #f8f8f9 32%,
+      #e4e6e9 50%,
+      #f1f2f3 66%,
+      #e0e2e6 84%,
+      #dcdee2 100%
+    );
+  /* Weisse Überschriften: der Kopf wird eine dunkle, gebürstete Titelplatte */
+  --eq-head-bg:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 0 1px,
+      rgba(0, 0, 0, 0.05) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(180deg, #2c3038, #1b1e24);
+  --eq-head-border: #14213a;
+  --eq-head-title: #ffffff;
+  --eq-head-text: #e3e7ee;
+  --eq-head-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(20, 33, 58, 0.18);
+  --eq-head-focus: #e9c27c;
+  --eq-titlebar-bg: linear-gradient(180deg, #2c3038, #1b1e24);
+  --eq-titlebar-text: #ffffff;
+  --eq-focus: #0058a0;
+  --eq-success: #126536;
+  --eq-danger: #a3221b;
+  --eq-info: #0f5aa8;
+}
+
+/* ---------- Konsole: Werkzeug und FAQ sind ein Gerät ---------- */
+.converter-page .main,
+.faq-page .video-console {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(880px, calc(100% - 32px));
+  margin: clamp(1rem, 4vw, 2rem) auto clamp(2rem, 5vw, 3rem);
+  padding: 14px;
+  border: 1px solid var(--eq-console-border);
+  border-radius: 26px;
+  background: var(--eq-console-bg);
+  box-shadow:
+    var(--eq-console-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--eq-console-text);
+}
+
+[data-theme='light'] :is(.converter-page .main, .faq-page .video-console) {
+  box-shadow:
+    var(--eq-console-shadow),
+    inset 0 1px 0 #ffffff;
+}
+
+.converter-page .main > *,
+.faq-page .video-console > * {
+  max-width: none;
+  margin: 0;
+}
+
+:is(.converter-page .main, .faq-page .video-console) :focus-visible {
+  outline: 2px solid var(--eq-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- Kopf ---------- */
+.video-console-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--eq-head-border);
+  border-radius: 12px;
+  background: var(--eq-head-bg);
+  box-shadow: var(--eq-head-shadow);
+  color: var(--eq-head-text);
+}
+
+.video-console-head :is(h1, .video-app-title) {
+  margin: 0;
+  color: var(--eq-head-title);
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.video-console-head p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--eq-head-text);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.4;
+}
+
+.video-console-head :focus-visible {
+  outline-color: var(--eq-head-focus);
+}
+
+/* Verbindungsstatus als Chip auf der Platte */
+.converter-page .video-console-head .connection-status {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--eq-head-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1b2230;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='light'] .converter-page .video-console-head .connection-status {
+  border-color: #5a6373;
+  background: #14213a;
+  color: #ffffff;
+}
+
+/* Punkt mit Rahmen, damit Rot/Grün auf beiden Platten >= 3:1 abgrenzt */
+.converter-page .video-console-head .status-dot {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='light'] .converter-page .video-console-head .status-dot {
+  background: #fca5a5;
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+[data-theme='light'] .converter-page .video-console-head .connection-status.connected .status-dot {
+  background: #5fcf8a;
+}
+
+/* ---------- Ablagefeld: Display mit Raster ---------- */
+.converter-page .uploader-container {
+  width: 100%;
+  max-width: none;
+}
+
+.converter-page .drop-zone {
+  border: 1px solid var(--eq-lcd-border);
+  border-radius: 14px;
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: var(--eq-console-text);
+}
+
+[data-theme='light'] .converter-page .drop-zone {
+  border: 1px dashed #7d7767;
+  box-shadow: none;
+}
+
+.converter-page .drop-zone:hover {
+  border-color: var(--eq-console-btn-border);
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+}
+
+.converter-page .drop-zone.drag-over {
+  border-style: solid;
+  border-color: var(--eq-rail-fill);
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+  box-shadow: inset 0 0 0 2px var(--eq-rail-fill);
+}
+
+.converter-page .drop-zone h3 {
+  color: var(--eq-console-text);
+}
+
+.converter-page .drop-zone :is(p, .formats) {
+  color: var(--eq-console-muted);
+}
+
+/* Hochladen-Knopf als Goldknopf */
+.converter-page .upload-button,
+.converter-page .drop-zone:is(:hover, .drag-over) .upload-button {
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 14px;
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.converter-page .drop-zone:is(:hover, .drag-over) .upload-button {
+  background: var(--eq-knob-gold-hover);
+}
+
+.converter-page .upload-button svg {
+  filter: var(--eq-knob-icon-contour);
+}
+
+/* ---------- Warteschlange: Bildschirm-Modul mit Titelleiste ---------- */
+.converter-page .conversion-queue {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--eq-screen-border);
+  border-radius: 14px;
+  background: var(--eq-screen-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='light'] .converter-page .conversion-queue {
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+:is(.converter-page .conversion-queue h2, .faq-page .video-console-module > h2) {
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--eq-screen-border);
+  background: var(--eq-titlebar-bg);
+  color: var(--eq-titlebar-text);
+  font-size: clamp(1.125rem, 2.6vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.converter-page .queue-list {
+  padding: 12px;
+}
+
+/* Aufträge: Display-Flächen */
+.converter-page .conversion-item {
+  border: 1px solid var(--eq-lcd-border);
+  border-radius: 10px;
+  background: var(--eq-lcd-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: var(--eq-console-text);
+}
+
+.converter-page .file-name {
+  color: var(--eq-console-text);
+}
+
+.converter-page .file-meta {
+  color: var(--eq-console-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status als Konsolen-Chip */
+.converter-page .item-header .status {
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 999px;
+  background: var(--eq-console-btn);
+  font-variant-numeric: tabular-nums;
+}
+
+.converter-page :is(.status-uploading, .status-pending) {
+  color: var(--eq-console-muted);
+}
+
+.converter-page :is(.status-uploaded, .status-processing) {
+  color: var(--eq-info);
+}
+
+.converter-page .status-completed {
+  color: var(--eq-success);
+}
+
+.converter-page :is(.status-error, .error-text) {
+  color: var(--eq-danger);
+}
+
+/* Fortschritt: dunkle Schiene, einfarbig blaue Füllung */
+.converter-page .progress-bar {
+  border: 1px solid var(--eq-rail-border);
+  border-radius: 4px;
+  background: var(--eq-rail);
+}
+
+.converter-page .progress-fill {
+  background: var(--eq-rail-fill);
+}
+
+/* ---------- Format und Qualität: Metallplatte mit Tasten ---------- */
+.converter-page .format-selection {
+  border: 1px solid var(--eq-plate-border);
+  border-radius: 12px;
+  background: var(--eq-metal-plate);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  color: var(--eq-plate-text);
+}
+
+[data-theme='light'] .converter-page .format-selection {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 6px rgba(20, 33, 58, 0.12);
+}
+
+.converter-page .format-selection :is(label, .selector-label, span) {
+  color: var(--eq-plate-text);
+}
+
+.converter-page .selector-row + .selector-row {
+  border-top-color: rgba(0, 0, 0, 0.2);
+}
+
+.converter-page .format-selection :focus-visible {
+  outline-color: #14213a;
+}
+
+/* Tasten: dunkles Theme wie im Bildkonverter (graue Konsolen-Tasten) */
+.converter-page .format-buttons button {
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 10px;
+  background: var(--eq-console-btn);
+  color: var(--eq-console-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.converter-page .format-buttons button:hover {
+  border-color: #8c6a33;
+  background: var(--eq-console-btn-hover);
+  color: var(--eq-console-text);
+}
+
+.converter-page .format-buttons button.active,
+.converter-page .format-buttons button.active:hover {
+  border-color: var(--eq-console-gold);
+  background: var(--eq-console-btn);
+  color: var(--eq-console-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(233, 194, 124, 0.25);
+}
+
+/* Häkchen: Auswahl nicht nur über Farbe erkennbar */
+.converter-page .format-buttons button.active::before {
+  content: '✓';
+  margin-inline-end: 6px;
+}
+
+/* ---------- Goldknöpfe ---------- */
+.converter-page :is(.btn-convert, .btn-download) {
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 12px;
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.converter-page :is(.btn-convert, .btn-download):hover:not(:disabled) {
+  background: var(--eq-knob-gold-hover);
+  color: var(--eq-on-knob);
+}
+
+/* Entfernen im dunklen Theme: Konsolen-Taste mit roter Schrift */
+.converter-page .btn-remove {
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 12px;
+  background: var(--eq-console-btn);
+  color: var(--eq-danger);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.converter-page .btn-remove:hover:not(:disabled) {
+  border-color: #8c6a33;
+  background: var(--eq-console-btn-hover);
+}
+
+/* ---------- Helles Theme: alle Buttons hellgold ---------- */
+[data-theme='light']
+  :is(
+    .converter-page .format-buttons button,
+    .converter-page .btn-remove,
+    .faq-page .video-faq-item summary,
+    .landing .hero-cta
+  ) {
+  border: 1px solid var(--eq-knob-border);
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  box-shadow:
+    0 2px 4px rgba(20, 33, 58, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+[data-theme='light']
+  :is(
+    .converter-page .format-buttons button,
+    .converter-page .btn-remove,
+    .faq-page .video-faq-item summary,
+    .landing .hero-cta
+  ):hover:not(:disabled) {
+  border-color: var(--eq-knob-border);
+  background: var(--eq-knob-gold-hover);
+  color: var(--eq-on-knob);
+}
+
+[data-theme='light']
+  :is(
+    .converter-page :is(.btn-convert, .btn-download, .btn-remove, .format-buttons button),
+    .faq-page .video-faq-item summary,
+    .landing .hero-cta
+  ) {
+  text-shadow: var(--eq-knob-contour);
+}
+
+[data-theme='light']
+  :is(
+    .converter-page :is(.btn-convert, .btn-download, .btn-remove),
+    .faq-page .video-faq-item summary,
+    .landing .hero-cta
+  )
+  svg {
+  color: #ffffff;
+  filter: var(--eq-knob-icon-contour);
+}
+
+[data-theme='light'] .converter-page :is(.btn-convert, .btn-download) {
+  box-shadow:
+    0 2px 4px rgba(20, 33, 58, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Ausgewählt im hellen Theme: gedrückter Knopf, dunkler Goldverlauf, weisse Schrift */
+[data-theme='light'] .converter-page .format-buttons button.active,
+[data-theme='light'] .converter-page .format-buttons button.active:hover {
+  border-color: #4a2f0a;
+  background: var(--eq-knob-pressed);
+  color: #ffffff;
+  text-shadow: none;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 0 0 1px #4a2f0a;
+}
+
+/* ---------- Bereichs-Navigation (Hero-Navigation) ---------- */
+.video-section-nav a[aria-current='page'] {
+  border-color: var(--eq-knob-border, #7a5218);
+  background: linear-gradient(180deg, #3c3f46, #2a2c31);
+  color: #e9c27c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='light'] .video-section-nav a[aria-current='page'] {
+  border-color: #7a5218;
+  background: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
+  color: #ffffff;
+  text-shadow:
+    1px 0 0 #4a2f0a, -1px 0 0 #4a2f0a, 0 1px 0 #4a2f0a, 0 -1px 0 #4a2f0a,
+    1px 1px 0 #4a2f0a, -1px -1px 0 #4a2f0a, 1px -1px 0 #4a2f0a, -1px 1px 0 #4a2f0a;
+  box-shadow: 0 2px 4px rgba(20, 33, 58, 0.25);
+}
+
+/* ---------- FAQ-Seite ---------- */
+.faq-page {
+  min-height: auto;
+}
+
+.faq-page .video-console-module {
+  overflow: hidden;
+  border: 1px solid var(--eq-screen-border);
+  border-radius: 14px;
+  background: var(--eq-screen-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='light'] .faq-page .video-console-module {
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.faq-page .video-faq-list {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.faq-page .video-faq-item {
+  border: 1px solid var(--eq-lcd-border);
+  border-radius: 10px;
+  background: var(--eq-lcd-bg);
+  color: var(--eq-console-text);
+}
+
+.faq-page .video-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  color: var(--eq-console-text);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-page .video-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-page .video-faq-item summary svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--eq-console-gold);
+}
+
+.faq-page .video-faq-item[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.faq-page .video-faq-item[open] {
+  border-color: var(--eq-console-gold);
+}
+
+[data-theme='light'] .faq-page .video-faq-item[open] {
+  border-color: #7a5218;
+}
+
+[data-theme='light'] .faq-page .video-faq-item[open] summary {
+  border-radius: 9px 9px 0 0;
+}
+
+.faq-page .video-faq-answer {
+  padding: 4px 16px 16px;
+  color: var(--eq-console-muted);
+  line-height: 1.55;
+}
+
+[data-theme='light'] .faq-page .video-faq-answer {
+  padding-top: 14px;
+  color: #3f4a60;
+}
+
+.faq-page .video-faq-answer p {
+  margin: 0;
+}
+
+.faq-page .video-faq-answer p + p {
+  margin-top: 8px;
+}
+
+.faq-page .video-faq-answer a {
+  color: var(--eq-info);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.faq-page .video-console-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--eq-plate-border);
+  border-radius: 12px;
+  background: var(--eq-metal-plate);
+  color: var(--eq-plate-text);
+}
+
+.faq-page .video-console-cta p {
+  margin: 0;
+  color: var(--eq-plate-text);
+}
+
+.faq-page .video-console-cta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 12px;
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  text-decoration: none;
+  text-shadow: var(--eq-knob-contour);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.faq-page .video-console-cta a:hover {
+  background: var(--eq-knob-gold-hover);
+}
+
+.faq-page .video-console-cta a:focus-visible {
+  outline: 2px solid #14213a;
+  outline-offset: 2px;
+}
+
+/* ---------- Bewegung ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-page .video-faq-item summary svg {
+    transition: transform 0.2s ease;
+  }
+}
+
+/* ---------- Mehr Kontrast gewünscht: flache Flächen, kräftige Rahmen ---------- */
+@media (prefers-contrast: more) {
+  :is(.converter-page, .faq-page) {
+    --eq-console-bg: var(--ds-surface-0);
+    --eq-console-border: var(--ds-text);
+    --eq-console-btn: var(--ds-surface-0);
+    --eq-console-btn-hover: var(--ds-surface-2);
+    --eq-console-btn-border: var(--ds-text);
+    --eq-console-muted: var(--ds-text);
+    --eq-console-shadow: none;
+    --eq-screen-bg: var(--ds-surface-0);
+    --eq-screen-border: var(--ds-text);
+    --eq-lcd-bg: var(--ds-surface-0);
+    --eq-lcd-border: var(--ds-text);
+    --eq-lcd-grid: none;
+    --eq-metal-plate: #ffffff;
+    --eq-plate-text: #000000;
+    --eq-plate-border: var(--ds-text);
+  }
+}
+
+/* ---------- Erzwungene Farben (Windows-Kontrastmodus) ---------- */
+@media (forced-colors: active) {
+  .converter-page .format-buttons button.active,
+  .video-section-nav a[aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .converter-page .progress-fill {
+    background: Highlight;
+  }
+}
+
+/* ---------- Schmale Ansicht ---------- */
+@media (max-width: 560px) {
+  .converter-page .main,
+  .faq-page .video-console {
+    width: calc(100% - 16px);
+    gap: 10px;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .converter-page .queue-list,
+  .faq-page .video-faq-list {
+    padding: 8px;
+  }
+
+  .faq-page .video-faq-item summary {
+    font-size: 1rem;
+  }
+}

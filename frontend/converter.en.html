@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="/videokonverter/css/kodini-header-stage2.css" />
     <link rel="stylesheet" href="/videokonverter/css/kodini-controls-stage3.css" />
     <link rel="stylesheet" href="/videokonverter/css/kodini-workspace-stage4.css" />
+    <link rel="stylesheet" href="/videokonverter/css/kodini-console-stage6.css" />
   </head>
   <body>
     <!--#include virtual="/partials/nav.html" -->
@@ -68,6 +69,7 @@
           <nav class="video-section-nav" aria-labelledby="video-section-name">
             <a href="/videokonverter/" data-i18n="sectionHome">Startseite</a>
             <a href="/videokonverter/app/" aria-current="page" data-i18n="sectionApp">Konverter</a>
+            <a href="/videokonverter/faq/" data-i18n="sectionFaq">FAQ</a>
           </nav>
           <button class="video-theme-button" id="video-theme-button" type="button" hidden>
             <span id="video-theme-label"></span>
@@ -75,11 +77,13 @@
         </div>
       </header>
       <main class="main">
-        <h1 class="video-app-title" data-i18n="appHeading">Video-Konverter</h1>
+        <div class="video-console-head">
+          <h1 class="video-app-title" data-i18n="appHeading">Video-Konverter</h1>
 
-        <div id="connection-status" class="connection-status">
-          <span class="status-dot"></span>
-          <span id="connection-text" data-i18n="disconnected">Getrennt</span>
+          <div id="connection-status" class="connection-status">
+            <span class="status-dot"></span>
+            <span id="connection-text" data-i18n="disconnected">Getrennt</span>
+          </div>
         </div>
 
         <!-- File Uploader -->
