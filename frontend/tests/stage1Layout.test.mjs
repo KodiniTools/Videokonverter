@@ -105,7 +105,7 @@ describe('Etappe 2: Werkzeugkopf', () => {
       );
       assert.match(
         source,
-        /<link rel="stylesheet" href="\/videokonverter\/css\/kodini-header-stage2\.css" \/>/
+        /<link rel="stylesheet" href="\/videokonverter\/css\/kodini-header-stage2\.css(?:\?v=\w+)?" \/>/
       );
     });
 
@@ -123,7 +123,7 @@ describe('Etappe 3: Bedienelemente', () => {
 
   it('nur das Werkzeug lädt die Stylesheets aus Etappe 3 und 4', () => {
     for (const file of ['kodini-controls-stage3.css', 'kodini-workspace-stage4.css']) {
-      assert.match(converter, new RegExp(`href="/videokonverter/css/${file.replace('.', '\\.')}"`));
+      assert.match(converter, new RegExp(`href="/videokonverter/css/${file.replace('.', '\\.')}(?:\\?v=\\w+)?"`));
       assert.doesNotMatch(landing, new RegExp(file.replace('.', '\\.')));
     }
   });

@@ -9,13 +9,17 @@
  * nginx liefert sie für ?lang=en aus. Titel und Beschreibung kommen aus
  * frontend/js/i18n.js (einzige Quelle), der Rest der Seite bleibt unverändert.
  *
- * Aufruf nach Änderungen an index.html, converter.html oder den meta*-Texten:
+ * Setzt ausserdem an jeder eigenen CSS-/JS-Adresse einen Inhalts-Hash (?v=…),
+ * damit Browser nach einem Deploy keine veralteten Dateien aus dem Cache nehmen.
+ *
+ * Aufruf nach Änderungen an HTML, CSS, JS oder den meta*-Texten:
  *   npm run build:en
  * Ein Test (frontend/tests/enPages.test.mjs) schlägt fehl, wenn die Dateien veraltet sind.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { localizeHtml } from './localizeHtml.mjs';
+import { stampAssets } from './assetVersions.mjs';
 
 const FRONTEND = new URL('../frontend/', import.meta.url);
 const SITE_URL = 'https://kodinitools.com/videokonverter/';
@@ -69,6 +73,12 @@ export function buildEnPage(page) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Zuerst die deutschen Quellen mit aktuellen Asset-Versionen (?v=) versehen.
+  for (const page of PAGES) {
+    const source = read(page.file);
+    const stamped = stampAssets(source, FRONTEND);
+    if (stamped !== source) writeFileSync(new URL(page.file, FRONTEND), stamped);
+  }
   for (const page of PAGES) {
     const target = enFileName(page.file);
     const english = buildEnPage(page);
