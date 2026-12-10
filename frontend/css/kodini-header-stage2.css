@@ -19,9 +19,20 @@
   padding: var(--ds-space-2) var(--video-gutter);
 }
 
+/* Sichtbar ausgeblendet (Vorgabe Kodini 2026-12-10): der Name steht schon in der
+   globalen Navigation. Für Screenreader bleibt er, er benennt die Bereichs-Navigation
+   (aria-labelledby). */
 .video-section-name {
-  color: var(--ds-text);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
+  border: 0;
 }
 
 .video-section-nav {
@@ -67,12 +78,6 @@
 .video-section-header :is(a, button):focus-visible {
   outline: 2px solid var(--video-highlight);
   outline-offset: 3px;
-}
-
-@media (max-width: 420px) {
-  .video-section-name {
-    flex-basis: 100%;
-  }
 }
 
 /* Aktive Sprache der globalen SSI-Navigation: Goldverlauf mit weißer Schrift
