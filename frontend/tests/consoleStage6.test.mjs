@@ -81,10 +81,20 @@ describe('Konsolen-CSS', () => {
     assert.doesNotMatch(css, /backdrop-filter|background-attachment:\s*fixed|filter:\s*blur/);
   });
 
-  it('weisse Schrift auf Hellgold nur mit dunkler Kontur', () => {
-    assert.match(css, /--eq-on-knob: #ffffff;/);
-    assert.match(css, /--eq-knob-contour:\s*1px 0 0 #4a2f0a/);
-    assert.match(css, /-webkit-text-stroke: 2px #4a2f0a;\s*paint-order: stroke fill;/);
+  it('Goldknöpfe nutzen die zentralen Hellgold-Tokens (Kontur hell aus --btn-gold-contour)', () => {
+    assert.match(css, /--eq-knob-gold: var\(--btn-gold-bg\);/);
+    assert.match(css, /--eq-knob-pressed: var\(--btn-gold-bg-active\);/);
+    assert.match(css, /--eq-on-knob: var\(--btn-gold-text\);/);
+    assert.match(css, /--eq-knob-contour: var\(--btn-gold-contour\);/);
+    assert.doesNotMatch(css, /-webkit-text-stroke: 2px #4a2f0a/);
+  });
+
+  it('Goldknöpfe: Fokusring 3 px, Gedrückt, Deaktiviert und Kontrastmodus', () => {
+    assert.match(css, /\):focus-visible \{\s*outline: 3px solid var\(--btn-gold-focus\);\s*outline-offset: 3px;/);
+    assert.match(css, /\):active:not\(:disabled\) \{\s*background: var\(--btn-gold-bg-active\);/);
+    assert.match(css, /\):disabled \{[^}]*background: var\(--btn-gold-disabled-bg\);/);
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    assert.match(forced, /border-color: ButtonText;\s*text-shadow: none;/);
   });
 
   it('keine dunklen Titelplatten oder Titelleisten', () => {
@@ -95,9 +105,9 @@ describe('Konsolen-CSS', () => {
     const pairs = [
       ['#14213a', '#ffffff', 4.5], // Überschrift: Kontur zu weisser Schrift (hell)
       ['#14213a', '#dcdee2', 4.5], // Überschrift: Kontur zu dunkelster Stelle der Metallplatte (hell)
-      ['#ffffff', '#9c6c26', 4.5], // ausgewählte Taste (hell, gedrückt)
-      ['#2a1a04', '#b07a2c', 4.5], // Schrift auf Goldknopf (dunkel)
-      ['#4a2f0a', '#f7dca0', 4.5], // Kontur zu hellstem Gold
+      ['#2a1a04', '#cc9e5c', 4.5], // Kontur bzw. Schrift zu dunkelster Gold-Stufe (gedrückt)
+      ['#2a1a04', '#f7e8c9', 4.5], // Kontur zu hellster Gold-Stufe (hell)
+      ['#7a5218', '#dcdee2', 3], // Rahmen FAQ-Knopf zur Metallplatte (hell, dunkelste Stelle)
       ['#126536', '#ece9e1', 4.5], // Status „Fertig“ (hell)
       ['#0f5aa8', '#d3d7de', 3], // Fortschritt zu Schiene (hell)
       ['#6aaef5', '#2a2e36', 3], // Fortschritt zu Schiene (dunkel)

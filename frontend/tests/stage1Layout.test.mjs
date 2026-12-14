@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { readFrontend } from './tokenTestUtils.mjs';
+import { contrastRatio, parseBlock, readFrontend } from './tokenTestUtils.mjs';
 
 const landing = readFrontend('index.html');
 const converter = readFrontend('converter.html');
@@ -128,74 +128,96 @@ describe('Etappe 3: Bedienelemente', () => {
     }
   });
 
-  it('Konvertieren und Herunterladen sind dunkelgold mit weisser Schrift', () => {
+  it('Konvertieren und Herunterladen sind hellgold (Tokens --btn-gold-*)', () => {
     const rule =
       css.match(/\.converter-page :is\(\.btn-convert, \.btn-download\) \{([^}]*)\}/)?.[1] ?? '';
-    assert.match(rule, /background: var\(--video-gold\);/);
-    assert.match(rule, /background-image: var\(--video-gold-grad\);/);
-    assert.match(rule, /color: #fff;/);
+    assert.match(rule, /background-image: var\(--btn-gold-bg\);/);
+    assert.match(rule, /color: var\(--btn-gold-text\);/);
+    assert.match(rule, /text-shadow: var\(--btn-gold-contour\);/);
     const hover =
       css.match(
         /\.converter-page :is\(\.btn-convert, \.btn-download\):hover:not\(:disabled\) \{([^}]*)\}/
       )?.[1] ?? '';
-    assert.match(hover, /background-image: var\(--video-gold-grad-hover\);/);
+    assert.match(hover, /background-image: var\(--btn-gold-bg-hover\);/);
   });
 
-  it('Jetzt starten trägt den Goldverlauf, auch im Hover', () => {
+  it('Jetzt starten ist hellgold, auch im Hover, und mindestens 44 px hoch', () => {
     const layout = readFrontend('css/kodini-layout-stage1.css');
-    assert.match(layout, /\.landing \.hero-cta \{[^}]*background-image: var\(--video-gold-grad\);/);
+    const rule = layout.match(/\.landing \.hero-cta \{([^}]*)\}/)?.[1] ?? '';
+    assert.match(rule, /background-image: var\(--btn-gold-bg\);/);
+    assert.match(rule, /color: var\(--btn-gold-text\);/);
+    assert.match(rule, /min-height: max\(44px,/);
     assert.match(
       layout,
-      /\.landing \.hero-cta:hover \{[^}]*background-image: var\(--video-gold-grad-hover\);/
+      /\.landing \.hero-cta:hover \{[^}]*background-image: var\(--btn-gold-bg-hover\);/
     );
   });
 
-  it('aktive Sprache der globalen Navigation trägt den Goldverlauf', () => {
+  it('aktive Sprache der globalen Navigation ist hellgold, Schrift schlägt die Partial-Farbe', () => {
     const header = readFrontend('css/kodini-header-stage2.css');
+    const sel = 'html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang)';
+    const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rule = header.match(new RegExp(`${esc}\\.active \\{([^}]*)\\}`))?.[1] ?? '';
+    assert.match(rule, /background-image: var\(--btn-gold-bg\) !important;/);
+    assert.match(rule, /color: var\(--btn-gold-text\) !important;/);
+    assert.match(rule, /text-shadow: var\(--btn-gold-contour\) !important;/);
     assert.match(
       header,
-      /\.global-nav-lang-btn\.active \{[^}]*background-image: var\(--video-gold-grad\) !important;/
-    );
-    assert.match(
-      header,
-      /\.global-nav-lang-btn\.active:hover \{[^}]*background-image: var\(--video-gold-grad-hover\) !important;/
+      new RegExp(`${esc}\\.active:hover \\{[^}]*background-image: var\\(--btn-gold-bg-hover\\) !important;`)
     );
   });
 
-  it('Goldverlauf: 180deg, drei Stopps, jeder mit Weiss WCAG AA (4.5:1)', () => {
+  describe('Hellgold-Tokens (Werte wie Kodinitools-Home #568)', () => {
     const layout = readFrontend('css/kodini-layout-stage1.css');
-    const luminance = (hex) => {
-      const [r, g, b] = hex.match(/\w\w/g).map((c) => {
-        const v = parseInt(c, 16) / 255;
-        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    for (const name of ['--video-gold-grad', '--video-gold-grad-hover']) {
-      const value = layout.match(new RegExp(`${name}: ([^;]+);`))?.[1] ?? '';
-      assert.match(value, /^linear-gradient\(180deg,/, name);
-      const stops = value.match(/#[0-9a-f]{6}/gi) ?? [];
-      assert.equal(stops.length, 3, name);
-      for (const hex of stops) {
-        assert.ok(1.05 / (luminance(hex.slice(1)) + 0.05) >= 4.5, `${name} ${hex}`);
+    const dark = parseBlock(layout, ':root');
+    const light = { ...dark, ...parseBlock(layout, "[data-theme='light']") };
+    const stops = (t) =>
+      ['', 'hover-', 'active-'].flatMap((k) => [1, 2, 3].map((i) => t[`--btn-gold-${k}${i}`]));
+
+    it('Verläufe: 180deg, drei Stufen, in beiden Themes deklariert', () => {
+      for (const block of [dark, parseBlock(layout, "[data-theme='light']")]) {
+        for (const name of ['--btn-gold-bg', '--btn-gold-bg-hover', '--btn-gold-bg-active']) {
+          assert.match(block[name] ?? '', /^linear-gradient\(\s*180deg, var\(--btn-gold-/, name);
+        }
       }
-    }
-  });
+    });
 
-  it('Dunkelgold erreicht mit Weiss WCAG AA (4.5:1), auch im Hover', () => {
-    const layout = readFrontend('css/kodini-layout-stage1.css');
-    const luminance = (hex) => {
-      const [r, g, b] = hex.match(/\w\w/g).map((c) => {
-        const v = parseInt(c, 16) / 255;
-        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    for (const name of ['--video-gold', '--video-gold-hover']) {
-      const hex = layout.match(new RegExp(`${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
-      assert.ok(hex, name);
-      assert.ok(1.05 / (luminance(hex) + 0.05) >= 4.5, `${name} ${hex}`);
-    }
+    it('dunkel: Schrift #2a1a04 auf jeder Goldstufe >= 6,8:1', () => {
+      assert.equal(dark['--btn-gold-text'], '#2a1a04');
+      assert.equal(dark['--btn-gold-contour'], 'none');
+      for (const hex of stops(dark)) {
+        assert.ok(contrastRatio('#2a1a04', hex) >= 6.8, `${hex}: ${contrastRatio('#2a1a04', hex)}`);
+      }
+    });
+
+    it('hell: weisse Schrift mit 1-px-Kontur #2a1a04, Kontur >= 6,8:1, Weiss zu Kontur >= 16,8:1', () => {
+      assert.equal(light['--btn-gold-text'], '#ffffff');
+      assert.equal(light['--btn-gold-ink'], '#2a1a04');
+      assert.equal(light['--btn-gold-contour'].match(/1px|-1px|0 /g)?.length >= 8, true);
+      for (const hex of stops(light)) {
+        assert.ok(contrastRatio('#2a1a04', hex) >= 6.8, `${hex}: ${contrastRatio('#2a1a04', hex)}`);
+      }
+      assert.ok(contrastRatio('#ffffff', '#2a1a04') >= 16.8);
+    });
+
+    it('hell: Rahmen #7a5218 hebt die Fläche ab (>= 6,3:1, WCAG 1.4.11)', () => {
+      assert.equal(light['--btn-gold-border'], '#7a5218');
+      for (const page of ['#f6f5f1', '#ffffff', '#fdfcfa']) {
+        assert.ok(contrastRatio('#7a5218', page) >= 6.3, page);
+      }
+    });
+
+    it('Fokusring >= 3:1 zur Seite (hell #0058a0, dunkel #f1deba)', () => {
+      assert.ok(contrastRatio(light['--btn-gold-focus'], '#f6f5f1') >= 3);
+      assert.ok(contrastRatio(dark['--btn-gold-focus'], '#0a1324') >= 3);
+      assert.ok(contrastRatio(dark['--btn-gold-focus'], '#151a22') >= 3);
+    });
+
+    it('keine Dunkelgold-Tokens mehr (--video-gold*)', () => {
+      for (const file of ['kodini-layout-stage1.css', 'kodini-header-stage2.css', 'kodini-controls-stage3.css', 'kodini-console-stage6.css']) {
+        assert.doesNotMatch(readFrontend(`css/${file}`), /--video-gold|#9c6c26|#4a2f0a/, file);
+      }
+    });
   });
 
   it('aktive Auswahl ist golden unterstrichen, Drag-over golden hervorgehoben', () => {

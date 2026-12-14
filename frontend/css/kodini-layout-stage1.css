@@ -1,12 +1,94 @@
 /* Grundlayout für den Video-Konverter. Die globale SSI-Navigation bleibt separat. */
 :root {
-  /* Gold auf :root, damit auch die globale Navigation dieselben Werte nutzt.
-     KodiniTools-Standard für gefüllte Buttons: dreistufiger Goldverlauf,
-     oberster Stopp #9c6c26 hat 4,58:1 zu Weiß. */
-  --video-gold: #8f6320;
-  --video-gold-hover: #7d561c;
-  --video-gold-grad: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --video-gold-grad-hover: linear-gradient(180deg, #8c5f1f 0%, #6a4614 45%, #402908 100%);
+  /* Hellgold-Buttons (Vorgabe Kodini 2026-12-14, Werte wie Kodinitools-Home #568 und
+     Alarmtool #119). Auf :root, damit auch die globale Navigation sie nutzt.
+     Dunkel (Standard): Schrift #2a1a04 auf Gold 6,9–12,7:1.
+     Hell (unten): weisse Schrift mit geschlossener 1-px-Kontur #2a1a04 (WCAG 2.2,
+     „contrast ratio“ Note 5: Kontur zählt zum Buchstaben): Kontur zu Gold 6,9–13,9:1,
+     Weiss zu Kontur 16,8:1; Rahmen #7a5218 zur hellen Seite >= 6,3:1 (1.4.11). */
+  --btn-gold-1: #f1deba;
+  --btn-gold-2: #e3c798;
+  --btn-gold-3: #d3ab6f;
+  --btn-gold-hover-1: #e6cca0;
+  --btn-gold-hover-2: #d8b37a;
+  --btn-gold-hover-3: #cc9e5c;
+  --btn-gold-active-1: #d8b37a;
+  --btn-gold-active-2: #d0a464;
+  --btn-gold-active-3: #cc9e5c;
+  --btn-gold-bg: linear-gradient(
+    180deg,
+    var(--btn-gold-1) 0%,
+    var(--btn-gold-2) 45%,
+    var(--btn-gold-3) 100%
+  );
+  --btn-gold-bg-hover: linear-gradient(
+    180deg,
+    var(--btn-gold-hover-1) 0%,
+    var(--btn-gold-hover-2) 45%,
+    var(--btn-gold-hover-3) 100%
+  );
+  --btn-gold-bg-active: linear-gradient(
+    180deg,
+    var(--btn-gold-active-1) 0%,
+    var(--btn-gold-active-2) 50%,
+    var(--btn-gold-active-3) 100%
+  );
+  --btn-gold-ink: #2a1a04;
+  --btn-gold-text: #2a1a04;
+  --btn-gold-contour: none;
+  --btn-gold-icon-contour: none;
+  --btn-gold-border: #d3ab6f;
+  --btn-gold-focus: #f1deba;
+  --btn-gold-shadow: 0 6px 20px rgba(212, 162, 87, 0.22);
+  --btn-gold-shadow-active: inset 0 2px 4px rgba(42, 26, 4, 0.28);
+  --btn-gold-disabled-bg: #3a3324;
+  --btn-gold-disabled-text: #cbbd9c;
+  --btn-gold-disabled-border: #6f6045;
+}
+
+[data-theme='light'] {
+  --btn-gold-1: #f7e8c9;
+  --btn-gold-2: #ecd6ae;
+  --btn-gold-3: #dcba85;
+  --btn-gold-hover-1: #efdcb6;
+  --btn-gold-hover-2: #e0c290;
+  --btn-gold-hover-3: #d2a96b;
+  --btn-gold-active-1: #e0c290;
+  --btn-gold-active-2: #d2a96b;
+  --btn-gold-active-3: #cc9e5c;
+  /* Verläufe hier erneut: sie enthalten var() und müssen die hellen Stufen auflösen. */
+  --btn-gold-bg: linear-gradient(
+    180deg,
+    var(--btn-gold-1) 0%,
+    var(--btn-gold-2) 45%,
+    var(--btn-gold-3) 100%
+  );
+  --btn-gold-bg-hover: linear-gradient(
+    180deg,
+    var(--btn-gold-hover-1) 0%,
+    var(--btn-gold-hover-2) 45%,
+    var(--btn-gold-hover-3) 100%
+  );
+  --btn-gold-bg-active: linear-gradient(
+    180deg,
+    var(--btn-gold-active-1) 0%,
+    var(--btn-gold-active-2) 50%,
+    var(--btn-gold-active-3) 100%
+  );
+  --btn-gold-text: #ffffff;
+  --btn-gold-contour:
+    1px 0 0 var(--btn-gold-ink), -1px 0 0 var(--btn-gold-ink), 0 1px 0 var(--btn-gold-ink),
+    0 -1px 0 var(--btn-gold-ink), 1px 1px 0 var(--btn-gold-ink), -1px 1px 0 var(--btn-gold-ink),
+    1px -1px 0 var(--btn-gold-ink), -1px -1px 0 var(--btn-gold-ink);
+  --btn-gold-icon-contour: drop-shadow(1px 0 0 var(--btn-gold-ink))
+    drop-shadow(-1px 0 0 var(--btn-gold-ink)) drop-shadow(0 1px 0 var(--btn-gold-ink))
+    drop-shadow(0 -1px 0 var(--btn-gold-ink));
+  --btn-gold-border: #7a5218;
+  --btn-gold-focus: #0058a0;
+  --btn-gold-shadow: 0 2px 8px rgba(122, 82, 24, 0.22);
+  --btn-gold-disabled-bg: #ece4d0;
+  --btn-gold-disabled-text: #5c4a2c;
+  --btn-gold-disabled-border: #8a7a5c;
 }
 
 :is(.landing, .converter-page, .faq-page) {
@@ -94,15 +176,20 @@
   margin-bottom: var(--ds-space-5);
 }
 
+/* Jetzt starten: Hellgold (Zustände und Kontrastmodus in kodini-console-stage6.css) */
 .landing .hero-cta {
-  background: var(--video-gold);
-  background-image: var(--video-gold-grad);
-  color: #fff;
+  min-height: max(44px, var(--ds-control-lg));
+  border: 1px solid var(--btn-gold-border);
+  background-color: var(--btn-gold-2);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
+  box-shadow: var(--btn-gold-shadow);
 }
 
 .landing .hero-cta:hover {
-  background: var(--video-gold-hover);
-  background-image: var(--video-gold-grad-hover);
+  background-color: var(--btn-gold-hover-2);
+  background-image: var(--btn-gold-bg-hover);
 }
 
 .video-hero-image {

@@ -45,7 +45,7 @@
 .video-theme-button {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ds-control-md);
+  min-height: max(44px, var(--ds-control-md));
   padding-inline: var(--ds-space-3);
   border: var(--ds-border-width) solid transparent;
   border-radius: var(--ds-radius-md);
@@ -80,15 +80,38 @@
   outline-offset: 3px;
 }
 
-/* Aktive Sprache der globalen SSI-Navigation: Goldverlauf mit weißer Schrift
-   wie die Hauptbuttons (Tokens auf :root in kodini-layout-stage1.css). */
-html body > nav.global-nav .global-nav-lang-btn.active {
-  background-color: var(--video-gold) !important;
-  background-image: var(--video-gold-grad) !important;
-  color: #fff !important;
+/* Aktive Sprache der globalen SSI-Navigation: Hellgold wie die Hauptbuttons
+   (Tokens --btn-gold-* auf :root in kodini-layout-stage1.css).
+   :not(#kt-lang) und :is(…, #kt-lang) heben die Spezifität auf zwei IDs, über die
+   Partial-Textfarbe aus app.css (body > :not(#app) … * { color: … !important }).
+   Sonst bliebe die Schrift im dunklen Theme hell auf Gold. */
+html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang).active {
+  background-color: var(--btn-gold-2) !important;
+  background-image: var(--btn-gold-bg) !important;
+  color: var(--btn-gold-text) !important;
+  text-shadow: var(--btn-gold-contour) !important;
+  box-shadow: inset 0 0 0 1px var(--btn-gold-border) !important;
 }
 
-html body > nav.global-nav .global-nav-lang-btn.active:hover {
-  background-color: var(--video-gold-hover) !important;
-  background-image: var(--video-gold-grad-hover) !important;
+html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang).active:hover {
+  background-color: var(--btn-gold-hover-2) !important;
+  background-image: var(--btn-gold-bg-hover) !important;
+}
+
+html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang).active:active {
+  background-image: var(--btn-gold-bg-active) !important;
+}
+
+html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang):focus-visible {
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang).active {
+    text-shadow: none !important;
+    box-shadow: none !important;
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
 }

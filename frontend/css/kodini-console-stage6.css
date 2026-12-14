@@ -13,15 +13,17 @@
  *   Format und Qualität                          = Metallplatte mit Tasten
  *   Hauptaktionen                                = Goldknöpfe
  *
+ * Goldknöpfe (Vorgabe Kodini 2026-12-14): Hellgold-Tokens --btn-gold-* aus
+ * kodini-layout-stage1.css, Werte wie Kodinitools-Home #568.
+ *   - Dunkel: Schrift #2a1a04 auf Hellgold (6,9–12,7:1).
+ *   - Hell: weisse Schrift mit geschlossener 1-px-Kontur #2a1a04 (8 Schatten, Symbole
+ *     per drop-shadow); Kontur zu Gold 6,9–13,9:1, Weiss zu Kontur 16,8:1. Rahmen
+ *     #7a5218 hebt die Fläche von der hellen Seite ab (>= 6,3:1).
+ *   - Fokus: 3-px-Ring mit 3 px Abstand (hell #0058a0, dunkel #f1deba).
+ *   - Ausgewählte Tasten (Format, Qualität, nur hell golden) sind „gedrückte“ Knöpfe:
+ *     dunklerer Hellgold-Verlauf, Innenschatten, dunkler Ring und ein Häkchen, damit
+ *     die Auswahl nicht nur an der Farbe hängt.
  * Helles Theme (Vorgabe Kodini 2026-12-10): alle Buttons hellgold, Überschriften weiss.
- *   - Weiss auf Hellgold erreicht als Farbpaar 4,5:1 nicht (1,3–3,7:1). Darum trägt
- *     die Schrift eine geschlossene dunkle Kontur (#4a2f0a), wie im Bildkonverter
- *     (Variante B). Geschlossen per -webkit-text-stroke mit paint-order: stroke fill
- *     (Strich liegt hinter der Füllung, 1px sichtbar); ältere Browser bekommen 1px
- *     Schatten in 8 Richtungen. Symbole per drop-shadow.
- *   - Ausgewählte Tasten (Format, Qualität) sind „gedrückte“ Knöpfe im dunklen
- *     Goldverlauf mit weisser Schrift (oberster Stopp #9c6c26 zu Weiss 4,58:1) und
- *     einem Häkchen, damit die Auswahl nicht nur an der Farbe hängt.
  *   - Überschriften (h1, h2, Titel des Ablagefelds) sind weiss mit geschlossener
  *     Kontur #14213a (zu Weiss 16:1, zu den hellen Flächen >= 12:1), ohne dunkle
  *     Titelplatte oder Titelleiste (Vorgabe Kodini 2026-12-10). Lesbar ist die
@@ -48,13 +50,14 @@
   --eq-lcd-grid:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 11.11%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 25%);
-  --eq-knob-gold: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
-  --eq-knob-gold-hover: linear-gradient(180deg, #fbe6b8 0%, #e2b56a 38%, #bd8838 62%, #ebc17c 100%);
-  --eq-knob-pressed: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --eq-knob-border: #7a5218;
-  --eq-on-knob: #2a1a04;
-  --eq-knob-contour: none;
-  --eq-knob-icon-contour: none;
+  /* Goldknöpfe: zentrale Hellgold-Tokens (hell/dunkel stellt :root um) */
+  --eq-knob-gold: var(--btn-gold-bg);
+  --eq-knob-gold-hover: var(--btn-gold-bg-hover);
+  --eq-knob-pressed: var(--btn-gold-bg-active);
+  --eq-knob-border: var(--btn-gold-border);
+  --eq-on-knob: var(--btn-gold-text);
+  --eq-knob-contour: var(--btn-gold-contour);
+  --eq-knob-icon-contour: var(--btn-gold-icon-contour);
   --eq-rail: #2a2e36;
   --eq-rail-border: #9aa3b0;
   --eq-rail-fill: #6aaef5;
@@ -110,13 +113,6 @@
   --eq-lcd-grid:
     repeating-linear-gradient(90deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 11.11%),
     repeating-linear-gradient(0deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 25%);
-  --eq-on-knob: #ffffff;
-  --eq-knob-contour:
-    1px 0 0 #4a2f0a, -1px 0 0 #4a2f0a, 0 1px 0 #4a2f0a, 0 -1px 0 #4a2f0a,
-    1px 1px 0 #4a2f0a, -1px -1px 0 #4a2f0a, 1px -1px 0 #4a2f0a, -1px 1px 0 #4a2f0a;
-  --eq-knob-icon-contour:
-    drop-shadow(1px 0 0 #4a2f0a) drop-shadow(-1px 0 0 #4a2f0a) drop-shadow(0 1px 0 #4a2f0a)
-    drop-shadow(0 -1px 0 #4a2f0a);
   --eq-rail: #d3d7de;
   --eq-rail-border: #7d7767;
   --eq-rail-fill: #0f5aa8;
@@ -531,16 +527,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
-/* Ausgewählt im hellen Theme: gedrückter Knopf, dunkler Goldverlauf, weisse Schrift */
+/* Ausgewählt im hellen Theme: gedrückter Hellgold-Knopf mit dunklem Ring und Häkchen */
 [data-theme='light'] .converter-page .format-buttons button.active,
 [data-theme='light'] .converter-page .format-buttons button.active:hover {
-  border-color: #4a2f0a;
+  border-color: var(--btn-gold-ink);
   background: var(--eq-knob-pressed);
-  color: #ffffff;
-  text-shadow: none;
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.45),
-    0 0 0 1px #4a2f0a;
+    var(--btn-gold-shadow-active),
+    0 0 0 1px var(--btn-gold-ink);
 }
 
 /* ---------- Bereichs-Navigation (Hero-Navigation) ---------- */
@@ -552,13 +548,17 @@
 }
 
 [data-theme='light'] .video-section-nav a[aria-current='page'] {
-  border-color: #7a5218;
-  background: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
-  color: #ffffff;
-  text-shadow:
-    1px 0 0 #4a2f0a, -1px 0 0 #4a2f0a, 0 1px 0 #4a2f0a, 0 -1px 0 #4a2f0a,
-    1px 1px 0 #4a2f0a, -1px -1px 0 #4a2f0a, 1px -1px 0 #4a2f0a, -1px 1px 0 #4a2f0a;
-  box-shadow: 0 2px 4px rgba(20, 33, 58, 0.25);
+  border-color: var(--btn-gold-border);
+  background-color: var(--btn-gold-2);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
+  box-shadow: var(--btn-gold-shadow);
+}
+
+[data-theme='light'] .video-section-nav a[aria-current='page']:hover {
+  border-color: var(--btn-gold-border);
+  background-image: var(--btn-gold-bg-hover);
 }
 
 /* ---------- FAQ-Seite ---------- */
@@ -683,7 +683,8 @@
   align-items: center;
   min-height: 44px;
   padding: 0 20px;
-  border: 1px solid var(--eq-knob-border);
+  /* Steht auf der Metallplatte (auch im dunklen Theme hell): Rahmen #7a5218 */
+  border: 1px solid #7a5218;
   border-radius: 12px;
   background: var(--eq-knob-gold);
   color: var(--eq-on-knob);
@@ -699,8 +700,8 @@
 }
 
 .faq-page .video-console-cta a:focus-visible {
-  outline: 2px solid #14213a;
-  outline-offset: 2px;
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
 }
 
 /* ---------- Helles Theme: weisse Überschriften mit geschlossener Kontur ---------- */
@@ -733,18 +734,49 @@
   [data-theme='light'] .video-console-head :is(h1, .video-app-title) {
     -webkit-text-stroke-width: 4px;
   }
+}
 
-  [data-theme='light']
-    :is(
-      .converter-page :is(.btn-convert, .btn-download, .btn-remove, .format-buttons button:not(.active)),
-      .faq-page :is(.video-faq-item summary, .video-console-cta a),
-      .landing .hero-cta,
-      .video-section-nav a[aria-current='page']
-    ) {
-    text-shadow: none;
-    -webkit-text-stroke: 2px #4a2f0a;
-    paint-order: stroke fill;
-  }
+/* ---------- Goldknöpfe: Gedrückt, Fokus, Deaktiviert ---------- */
+/* [data-theme] hebt die Spezifität über die Hover-Regeln (gedrückt = auch überfahren) */
+[data-theme]
+  :is(
+    .converter-page :is(.upload-button, .btn-convert, .btn-download),
+    .faq-page .video-console-cta a,
+    .landing .hero-cta
+  ):active:not(:disabled),
+[data-theme='light']
+  :is(
+    .converter-page :is(.format-buttons button, .btn-remove),
+    .faq-page .video-faq-item summary
+  ):active:not(:disabled) {
+  background: var(--btn-gold-bg-active);
+  box-shadow: var(--btn-gold-shadow-active);
+}
+
+:is(
+    .converter-page :is(.upload-button, .btn-convert, .btn-download, .btn-remove, .format-buttons button),
+    .faq-page :is(.video-faq-item summary, .video-console-cta a),
+    .landing .hero-cta,
+    .video-section-nav a
+  ):focus-visible {
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
+}
+
+:is(
+    .converter-page :is(.btn-convert, .btn-download),
+    [data-theme='light'] .converter-page :is(.btn-remove, .format-buttons button)
+  ):disabled {
+  border: 1px dashed var(--btn-gold-disabled-border);
+  background: var(--btn-gold-disabled-bg);
+  color: var(--btn-gold-disabled-text);
+  text-shadow: none;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.converter-page :is(.btn-convert, .btn-download, .btn-remove):disabled svg {
+  filter: none;
 }
 
 /* ---------- Bewegung ---------- */
@@ -777,6 +809,21 @@
 
 /* ---------- Erzwungene Farben (Windows-Kontrastmodus) ---------- */
 @media (forced-colors: active) {
+  :is(
+      .converter-page :is(.upload-button, .btn-convert, .btn-download, .btn-remove, .format-buttons button),
+      .faq-page :is(.video-faq-item summary, .video-console-cta a),
+      .landing .hero-cta,
+      .video-section-nav a
+    ) {
+    border-color: ButtonText;
+    text-shadow: none;
+    box-shadow: none;
+  }
+
+  :is(.converter-page, .faq-page, .landing .hero-cta) svg {
+    filter: none;
+  }
+
   .converter-page .format-buttons button.active,
   .video-section-nav a[aria-current='page'] {
     outline: 2px solid Highlight;
