@@ -153,18 +153,9 @@ describe('Etappe 3: Bedienelemente', () => {
     );
   });
 
-  it('aktive Sprache der globalen Navigation ist hellgold, Schrift schlägt die Partial-Farbe', () => {
+  it('aktive Sprache der globalen Navigation kommt nur zentral aus dem Home-Partial', () => {
     const header = readFrontend('css/kodini-header-stage2.css');
-    const sel = 'html body > nav.global-nav:not(#kt-lang) :is(.global-nav-lang-btn, #kt-lang)';
-    const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const rule = header.match(new RegExp(`${esc}\\.active \\{([^}]*)\\}`))?.[1] ?? '';
-    assert.match(rule, /background-image: var\(--btn-gold-bg\) !important;/);
-    assert.match(rule, /color: var\(--btn-gold-text\) !important;/);
-    assert.match(rule, /text-shadow: var\(--btn-gold-contour\) !important;/);
-    assert.match(
-      header,
-      new RegExp(`${esc}\\.active:hover \\{[^}]*background-image: var\\(--btn-gold-bg-hover\\) !important;`)
-    );
+    assert.doesNotMatch(header, /\.global-nav-lang-btn|#kt-lang/);
   });
 
   describe('Hellgold-Tokens (Werte wie Kodinitools-Home #568)', () => {
