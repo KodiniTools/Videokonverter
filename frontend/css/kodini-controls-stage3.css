@@ -70,15 +70,18 @@
   flex-wrap: wrap;
 }
 
+/* Konvertieren, Herunterladen: Hellgold (Tokens in kodini-layout-stage1.css,
+   Konsolen-Form und Zustände in kodini-console-stage6.css) */
 .converter-page :is(.btn-convert, .btn-download) {
-  background: var(--video-gold);
-  background-image: var(--video-gold-grad);
-  color: #fff;
+  background-color: var(--btn-gold-2);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
 }
 
 .converter-page :is(.btn-convert, .btn-download):hover:not(:disabled) {
-  background: var(--video-gold-hover);
-  background-image: var(--video-gold-grad-hover);
+  background-color: var(--btn-gold-hover-2);
+  background-image: var(--btn-gold-bg-hover);
 }
 
 .converter-page :is(.format-buttons, .item-actions) button:focus-visible {
