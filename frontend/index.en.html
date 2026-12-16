@@ -42,7 +42,7 @@
       "@type": "WebApplication",
       "name": "Video Converter",
       "url": "https://kodinitools.com/videokonverter/",
-      "description": "Kostenloser Online Video Converter. Konvertieren Sie Videos zwischen MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS. Bis zu 5 GB, ohne Installation.",
+      "description": "Kostenloser Online-Videokonverter. Lade MP4, WebM, AVI, MOV, MKV, FLV, WMV oder TS hoch und wandle in MP4, WebM, AVI, MOV, MKV oder TS um. Bis 5 GB, Verarbeitung per FFmpeg auf einem Server in Deutschland.",
       "applicationCategory": "MultimediaApplication",
       "operatingSystem": "All",
       "offers": {
@@ -71,34 +71,50 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Welche Videoformate werden unterstützt?",
+          "name": "Welche Videoformate und Dateigrößen werden unterstützt?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Der Video Converter unterstützt MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS."
+            "text": "Du kannst Videos als MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS mit bis zu 5 GB pro Datei hochladen. Umwandeln kannst du in MP4, WebM, AVI, MOV, MKV und TS. Mehrere Videos auf einmal sind möglich; jedes erscheint als eigener Auftrag."
           }
         },
         {
           "@type": "Question",
-          "name": "Wie groß darf die Videodatei sein?",
+          "name": "Was bewirken die vier Qualitätsstufen?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sie können Videos bis zu 5 GB hochladen und konvertieren."
+            "text": "Mit den Stufen Niedrig, Mittel, Hoch und Ultra steuerst du das Verhältnis zwischen Bildschärfe und Dateigröße; voreingestellt ist Hoch. Höhere Stufen erhalten feine Details bei höherer Datenrate, niedrigere Stufen verkleinern die Datei deutlich – praktisch für den Versand per E-Mail oder Messenger und für Websites."
           }
         },
         {
           "@type": "Question",
-          "name": "Kostet der Video Converter etwas?",
+          "name": "Welches Zielformat soll ich wählen: MP4, WebM oder MOV?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nein, der Video Converter ist vollständig kostenlos und erfordert keine Anmeldung."
+            "text": "MP4 läuft auf nahezu jedem Smartphone, Fernseher, Browser und Mediaplayer und ist die sicherste Standardwahl. WebM eignet sich für Websites mit kurzen Ladezeiten, MOV wird vor allem im Apple-Umfeld genutzt (macOS, Final Cut)."
           }
         },
         {
           "@type": "Question",
-          "name": "Werden meine Videos gespeichert?",
+          "name": "Wie lange dauert der Upload großer Videos?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nein. Alle Videos werden nach der Konvertierung automatisch vom Server gelöscht. Ihre Daten bleiben privat."
+            "text": "Das hängt vor allem von der Upload-Geschwindigkeit deines Internetanschlusses ab. Eine 5-GB-Datei braucht bei 50 Mbit/s Upload rund 14 Minuten, bei 10 Mbit/s gut eine Stunde. Lass den Tab bis zum Ende des Uploads geöffnet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wo werden meine Videos verarbeitet und wann werden sie gelöscht?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Große Videos brauchen viel Rechenleistung. Darum wird dein Video verschlüsselt per HTTPS auf unseren Server in Deutschland übertragen (DSGVO-konform) und dort mit FFmpeg, einem freien Videowerkzeug, umgewandelt. Alle Dateien werden spätestens 2 Stunden nach der Verarbeitung automatisch gelöscht; sie werden weder dauerhaft gespeichert noch weitergegeben oder für KI-Training verwendet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist der Videokonverter kostenlos und ohne Wasserzeichen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Du wandelst Videos bis 5 GB kostenlos um, ohne Anmeldung, ohne Werbung und ohne Wasserzeichen im Bild."
           }
         }
       ]
@@ -125,7 +141,7 @@
     <link rel="stylesheet" href="/fontawesome/css/solid.min.css" />
     <link rel="stylesheet" href="/videokonverter/css/tokens-v2.css?v=ab2f7c3f19" />
     <link rel="stylesheet" href="/videokonverter/css/app.css?v=66aa5c6628" />
-    <link rel="stylesheet" href="/videokonverter/css/kodini-layout-stage1.css?v=8353bf47b7" />
+    <link rel="stylesheet" href="/videokonverter/css/kodini-layout-stage1.css?v=7b1450dce6" />
     <link rel="stylesheet" href="/videokonverter/css/kodini-header-stage2.css?v=5127fe01b8" />
     <link rel="stylesheet" href="/videokonverter/css/kodini-console-stage6.css?v=e49eee5e27" />
   </head>
@@ -151,8 +167,8 @@
       <section class="hero">
         <div class="hero-content">
           <h1 class="hero-title"><span class="hero-title-main" data-i18n="heroTitleMain">Video konvertieren</span> <span class="hero-title-accent" data-i18n="heroTitleAccent">online</span></h1>
-          <p class="video-hero-lead" data-i18n="heroLead">Videos ins passende Format bringen</p>
-          <p class="hero-subtitle" data-i18n="heroSubtitle">Laden Sie Ihr Video hoch, wählen Sie das Zielformat und wir konvertieren es auf unserem Server – kostenlos und ohne Installation.</p>
+          <p class="video-hero-lead" data-i18n="heroLead">Videos direkt online umwandeln – bis 5 GB</p>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">Lade dein Video hoch, wähle Zielformat und Qualitätsstufe – die Umwandlung läuft per FFmpeg auf unserem Server in Deutschland, kostenlos und ohne Registrierung.</p>
           <div class="hero-formats">
             <span class="format-tag">MP4</span>
             <span class="format-tag">WebM</span>
@@ -181,38 +197,92 @@
         <h2 class="video-section-title" data-i18n="featuresHeading">Funktionen</h2>
         <div class="features-grid">
           <article class="feature-card">
-            <h3 class="feature-title" data-i18n="feature1Title">Blitzschnelle Konvertierung</h3>
-            <p class="feature-description" data-i18n="feature1Description">Unsere serverbasierte FFmpeg-Technologie konvertiert Videos in Rekordzeit. Unterstützt Dateien bis zu 5 GB mit Echtzeit-Fortschrittsanzeige.</p>
+            <h3 class="feature-title" data-i18n="feature1Title">Serverseitige FFmpeg-Verarbeitung</h3>
+            <p class="feature-description" data-i18n="feature1Description">Dein Video wird direkt auf unserem Server mit FFmpeg umgewandelt – mit Echtzeit-Fortschrittsanzeige und ohne deinen eigenen Rechner auszulasten. Dateien bis 5 GB.</p>
           </article>
-
           <article class="feature-card">
-            <h3 class="feature-title" data-i18n="feature2Title">Vielfältige Formate</h3>
-            <p class="feature-description" data-i18n="feature2Description">Laden Sie MP4, WebM, AVI, MOV, MKV, FLV, WMV oder TS hoch und wandeln Sie in MP4, WebM, AVI, MOV, MKV oder TS um. Vier Qualitätsstufen zur Auswahl.</p>
+            <h3 class="feature-title" data-i18n="feature2Title">8 Eingabe- und 6 Zielformate</h3>
+            <p class="feature-description" data-i18n="feature2Description">Lade MP4, WebM, AVI, MOV, MKV, FLV, WMV oder TS hoch und wandle in MP4, WebM, AVI, MOV, MKV oder TS um. Vier Qualitätsstufen steuern Bildschärfe und Dateigröße.</p>
           </article>
-
           <article class="feature-card">
-            <h3 class="feature-title" data-i18n="feature3Title">Einfach &amp; Sicher</h3>
-            <p class="feature-description" data-i18n="feature3Description">Drag &amp; Drop-Upload, intuitive Bedienung und automatische Löschung spätestens nach 12 Stunden. Keine Anmeldung erforderlich.</p>
+            <h3 class="feature-title" data-i18n="feature3Title">Datenschutz: Server in Deutschland</h3>
+            <p class="feature-description" data-i18n="feature3Description">Übertragung verschlüsselt per HTTPS, Verarbeitung auf unserem Server in Deutschland (DSGVO-konform). Alle Dateien werden spätestens nach 2 Stunden automatisch gelöscht, nicht dauerhaft gespeichert und nicht weitergegeben.</p>
           </article>
         </div>
       </section>
+
+      <!-- Anleitung in 3 Schritten -->
+      <section class="video-steps-section" aria-labelledby="video-steps-heading">
+        <h2 id="video-steps-heading" class="video-section-title" data-i18n="stepsHeading">In 3 Schritten zum fertigen Video</h2>
+        <ol class="features-grid video-steps">
+          <li class="feature-card video-step">
+            <h3 class="feature-title" data-i18n="step1Title">Video hochladen</h3>
+            <p class="feature-description" data-i18n="step1Text">Lege eine oder mehrere Dateien im Ablagefeld ab oder wähle sie aus – bis 5 GB pro Datei.</p>
+          </li>
+          <li class="feature-card video-step">
+            <h3 class="feature-title" data-i18n="step2Title">Format und Qualität wählen</h3>
+            <p class="feature-description" data-i18n="step2Text">Wähle das Zielformat (MP4, WebM, AVI, MOV, MKV oder TS) und eine der vier Qualitätsstufen.</p>
+          </li>
+          <li class="feature-card video-step">
+            <h3 class="feature-title" data-i18n="step3Title">Konvertieren und herunterladen</h3>
+            <p class="feature-description" data-i18n="step3Text">Klicke auf Konvertieren, verfolge den Fortschritt live und lade das Ergebnis herunter.</p>
+          </li>
+        </ol>
+      </section>
+
       <section class="video-faq">
         <h2 data-i18n="faqHeading">Häufige Fragen</h2>
         <details>
-          <summary data-i18n="faqUploadQuestion">Welche Videos kann ich hochladen?</summary>
-          <p data-i18n="faqUploadAnswer">MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS mit bis zu 5 GB pro Datei.</p>
+          <summary data-i18n="faqFormatsQuestion">Welche Videoformate und Dateigrößen werden unterstützt?</summary>
+          <p data-i18n="faqFormatsAnswer">Du kannst Videos als MP4, WebM, AVI, MOV, MKV, FLV, WMV und TS mit bis zu 5 GB pro Datei hochladen. Umwandeln kannst du in MP4, WebM, AVI, MOV, MKV und TS. Mehrere Videos auf einmal sind möglich; jedes erscheint als eigener Auftrag.</p>
         </details>
         <details>
-          <summary data-i18n="faqServerQuestion">Wo werden Videos konvertiert?</summary>
-          <p data-i18n="faqServerAnswer">Die Videos werden zur Konvertierung auf den Server hochgeladen und dort mit FFmpeg verarbeitet.</p>
+          <summary data-i18n="faqQualityQuestion">Was bewirken die vier Qualitätsstufen?</summary>
+          <p data-i18n="faqQualityAnswer">Mit den Stufen Niedrig, Mittel, Hoch und Ultra steuerst du das Verhältnis zwischen Bildschärfe und Dateigröße; voreingestellt ist Hoch. Höhere Stufen erhalten feine Details bei höherer Datenrate, niedrigere Stufen verkleinern die Datei deutlich – praktisch für den Versand per E-Mail oder Messenger und für Websites.</p>
         </details>
+        <details>
+          <summary data-i18n="faqTargetQuestion">Welches Zielformat soll ich wählen: MP4, WebM oder MOV?</summary>
+          <p data-i18n="faqTargetAnswer">MP4 läuft auf nahezu jedem Smartphone, Fernseher, Browser und Mediaplayer und ist die sicherste Standardwahl. WebM eignet sich für Websites mit kurzen Ladezeiten, MOV wird vor allem im Apple-Umfeld genutzt (macOS, Final Cut).</p>
+        </details>
+        <details>
+          <summary data-i18n="faqUploadTimeQuestion">Wie lange dauert der Upload großer Videos?</summary>
+          <p data-i18n="faqUploadTimeAnswer">Das hängt vor allem von der Upload-Geschwindigkeit deines Internetanschlusses ab. Eine 5-GB-Datei braucht bei 50 Mbit/s Upload rund 14 Minuten, bei 10 Mbit/s gut eine Stunde. Lass den Tab bis zum Ende des Uploads geöffnet.</p>
+        </details>
+        <details>
+          <summary data-i18n="faqPrivacyQuestion">Wo werden meine Videos verarbeitet und wann werden sie gelöscht?</summary>
+          <p data-i18n="faqPrivacyAnswer">Große Videos brauchen viel Rechenleistung. Darum wird dein Video verschlüsselt per HTTPS auf unseren Server in Deutschland übertragen (DSGVO-konform) und dort mit FFmpeg, einem freien Videowerkzeug, umgewandelt. Alle Dateien werden spätestens 2 Stunden nach der Verarbeitung automatisch gelöscht; sie werden weder dauerhaft gespeichert noch weitergegeben oder für KI-Training verwendet.</p>
+        </details>
+        <details>
+          <summary data-i18n="faqCostQuestion">Ist der Videokonverter kostenlos und ohne Wasserzeichen?</summary>
+          <p data-i18n="faqCostAnswer">Ja. Du wandelst Videos bis 5 GB kostenlos um, ohne Anmeldung, ohne Werbung und ohne Wasserzeichen im Bild.</p>
+        </details>
+        <p class="video-faq-more"><a href="/videokonverter/faq/" data-i18n="faqMoreLink">Alle Fragen und Antworten</a></p>
+      </section>
+
+      <!-- Passende Werkzeuge -->
+      <section class="video-related" aria-labelledby="video-related-heading">
+        <h2 id="video-related-heading" class="video-section-title" data-i18n="relatedHeading">Passende Werkzeuge</h2>
+        <div class="features-grid">
+          <a class="feature-card video-related-card" href="/audiokonverter/">
+            <h3 class="feature-title" data-i18n="relatedAudioTitle">Audio Konverter</h3>
+            <p class="feature-description" data-i18n="relatedAudioText">Wandle Tonspuren und Musikdateien zwischen MP3, WAV, FLAC und weiteren Formaten um.</p>
+          </a>
+          <a class="feature-card video-related-card" href="/audio-cutter/">
+            <h3 class="feature-title" data-i18n="relatedCutterTitle">Audio-Schneider</h3>
+            <p class="feature-description" data-i18n="relatedCutterText">Schneide Intro, Outro oder Pausen aus deinen Audiodateien auf die Sekunde genau heraus.</p>
+          </a>
+          <a class="feature-card video-related-card" href="/bildkonverter/">
+            <h3 class="feature-title" data-i18n="relatedImageTitle">Bildkonverter</h3>
+            <p class="feature-description" data-i18n="relatedImageText">Erstelle oder konvertiere passende Vorschaubilder (Thumbnails) als JPG, PNG oder WebP.</p>
+          </a>
+        </div>
       </section>
     </main>
 
     <!--#include virtual="/partials/footer.html" -->
     <!--#include virtual="/partials/cookie-banner.html" -->
     <script src="/videokonverter/js/theme.js?v=e709a0bbbf"></script>
-    <script src="/videokonverter/js/i18n.js?v=d1548e2a5f"></script>
+    <script src="/videokonverter/js/i18n.js?v=bdc5167490"></script>
     <script src="/videokonverter/js/kodini-header.js?v=8c34ee4099"></script>
   </body>
 </html>
