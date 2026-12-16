@@ -56,9 +56,20 @@ describe('FAQ-Seite', () => {
     assert.ok(data.mainEntity.length >= 4);
   });
 
-  it('nennt als Löschfrist nur die zugesagte Frist (12 Stunden)', () => {
-    assert.match(i18nJs, /spätestens nach 12 Stunden/);
+  it('nennt als Löschfrist die von Kodini festgelegte Frist (spätestens 2 Stunden)', () => {
+    assert.match(i18nJs, /spätestens 2 Stunden nach der Verarbeitung/);
+    assert.doesNotMatch(i18nJs, /12 Stunden|12 hours/);
     assert.doesNotMatch(faq, /sofort gelöscht/i);
+  });
+
+  it('spricht die Nutzer auf Deutsch mit „du“ an', () => {
+    const de = i18nJs.slice(0, i18nJs.search(/\n\s*en:\s*\{/));
+    assert.doesNotMatch(de, /\b(Sie|Ihr|Ihre|Ihnen)\b/);
+  });
+
+  it('nennt als Zielformate nur, was der Konverter anbietet (kein FLV/WMV)', () => {
+    const answer = i18nJs.match(/faqFormatsAnswer: '([^']*)'/)?.[1] ?? '';
+    assert.match(answer, /Umwandeln kannst du in MP4, WebM, AVI, MOV, MKV und TS\./);
   });
 });
 
